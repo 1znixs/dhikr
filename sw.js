@@ -1,6 +1,6 @@
 // Offline support: app files are served fresh when online and from cache when not.
 // Bump CACHE when files should be refetched by installed apps.
-const CACHE = 'dhikr-v2';
+const CACHE = 'dhikr-v3';
 const FILES = ['./', 'index.html', 'runtime.js', 'manifest.json', 'icon-192.png', 'icon-512.png',
   'screens/Home.dc.html', 'screens/Main.dc.html', 'screens/Nav.dc.html', 'screens/Quran.dc.html',
   'screens/Scene.dc.html', 'screens/Settings.dc.html', 'screens/Tasbih.dc.html'];

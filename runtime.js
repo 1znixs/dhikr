@@ -19,13 +19,69 @@ function store(k, v) {
 const setting = (k, dflt) => { const st = (store('Settings') || {}).state || {}; return st[k] === undefined ? dflt : st[k]; };
 const today = () => new Date().toDateString();
 
-// ---------- times (placeholder until GPS) ----------
-const PRAYERS = [['fajr', '05:11'], ['shuruq', '06:41'], ['dhuhr', '11:53'], ['asr', '14:40'], ['maghrib', '17:00'], ['isha', '18:22']];
+// ---------- prayer times from the phone's location (Umm al-Qura method) ----------
+// used until the location is known
+const FALLBACK = { fajr: '05:11', shuruq: '06:41', dhuhr: '11:53', asr: '14:40', maghrib: '17:00', isha: '18:22' };
+const ORDER = ['fajr', 'shuruq', 'dhuhr', 'asr', 'maghrib', 'isha'];
+const rad = (d) => d * Math.PI / 180, deg = (r) => r * 180 / Math.PI;
+const fix = (a, b) => { a = a - b * Math.floor(a / b); return a < 0 ? a + b : a; };
+function sunAt(jd) {
+  const D = jd - 2451545.0;
+  const g = fix(357.529 + 0.98560028 * D, 360), q = fix(280.459 + 0.98564736 * D, 360);
+  const L = fix(q + 1.915 * Math.sin(rad(g)) + 0.020 * Math.sin(rad(2 * g)), 360);
+  const e = 23.439 - 0.00000036 * D;
+  const RA = fix(deg(Math.atan2(Math.cos(rad(e)) * Math.sin(rad(L)), Math.cos(rad(L)))) / 15, 24);
+  return { decl: deg(Math.asin(Math.sin(rad(e)) * Math.sin(rad(L)))), eqt: q / 15 - RA };
+}
+function calcTimes(date, lat, lng) {
+  const y = date.getFullYear(), m = date.getMonth() + 1, d = date.getDate();
+  const Y = m <= 2 ? y - 1 : y, M = m <= 2 ? m + 12 : m, A = Math.floor(Y / 100), B = 2 - A + Math.floor(A / 4);
+  const jd = Math.floor(365.25 * (Y + 4716)) + Math.floor(30.6001 * (M + 1)) + d + B - 1524.5 - lng / (15 * 24);
+  const noon = (t) => fix(12 - sunAt(jd + t).eqt, 24);
+  const angleTime = (angle, t, before) => {
+    const { decl } = sunAt(jd + t);
+    const T = deg(Math.acos((-Math.sin(rad(angle)) - Math.sin(rad(decl)) * Math.sin(rad(lat))) / (Math.cos(rad(decl)) * Math.cos(rad(lat))))) / 15;
+    return noon(t) + (before ? -T : T);
+  };
+  const asrTime = (t) => { const { decl } = sunAt(jd + t); return angleTime(-deg(Math.atan(1 / (1 + Math.tan(rad(Math.abs(lat - decl)))))), t); };
+  // two passes: the second uses the first pass's times for the sun's position
+  let h = { fajr: 5, shuruq: 6, dhuhr: 12, asr: 13, maghrib: 18 };
+  for (let pass = 0; pass < 2; pass++) {
+    const t = (k) => h[k] / 24;
+    h = { fajr: angleTime(18.5, t('fajr'), true), shuruq: angleTime(0.833, t('shuruq'), true), dhuhr: noon(t('dhuhr')), asr: asrTime(t('asr')), maghrib: angleTime(0.833, t('maghrib')) };
+  }
+  let ramadan = false;
+  try { ramadan = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { month: 'numeric' }).format(date) === '9'; } catch (e) {}
+  const tz = -date.getTimezoneOffset() / 60, out = {};
+  ORDER.slice(0, 5).forEach((k) => { out[k] = h[k] + tz - lng / 15; });
+  out.isha = out.maghrib + (ramadan ? 2 : 1.5);          // Umm al-Qura: Isha 90 min after Maghrib, 120 in Ramadan
+  ORDER.forEach((k) => { if (!isFinite(out[k])) { out[k] = null; return; } const mins = Math.round(fix(out[k], 24) * 60) % 1440; out[k] = pad(Math.floor(mins / 60)) + ':' + pad(mins % 60); });
+  return out;
+}
+let timesCache = null;
+function todayTimes() {
+  const loc = store('loc'), key = today() + (loc ? loc.lat + ',' + loc.lng : '');
+  if (timesCache && timesCache.key === key) return timesCache.t;
+  let t = Object.assign({}, FALLBACK);
+  if (loc) { try { const c = calcTimes(new Date(), loc.lat, loc.lng); ORDER.forEach((k) => { if (c[k]) t[k] = c[k]; }); } catch (e) { console.error(e); } }
+  timesCache = { key, t };
+  return t;
+}
+// ask for the location once per launch; the last known place is kept for offline use
+function locate() {
+  if (!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition((p) => {
+    const lat = Math.round(p.coords.latitude * 100) / 100, lng = Math.round(p.coords.longitude * 100) / 100, old = store('loc');
+    if (old && old.lat === lat && old.lng === lng) return;
+    store('loc', { lat, lng }); timesCache = null; lastMorning = isMorningNow(); if (screens.Main) HOOKS.Main.init(screens.Main); render();
+  }, () => {}, { timeout: 20000, maximumAge: 6 * 3600 * 1000 });
+}
 const NAMES_AR = { fajr: 'الفجر', shuruq: 'الشروق', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
 const at = (t, addDay) => { const [h, m] = t.split(':').map(Number); const d = new Date(); d.setHours(h, m, 0, 0); if (addDay) d.setDate(d.getDate() + 1); return d; };
 function prayerNow() {
   const now = new Date();
   let cur = 'isha';
+  const T = todayTimes(), PRAYERS = ORDER.map((k) => [k, T[k]]);
   for (const [k, t] of PRAYERS) if (at(t) <= now) cur = k;
   const i = PRAYERS.findIndex((p) => at(p[1]) > now);
   const next = i === -1 ? { k: 'fajr', d: at(PRAYERS[0][1], true) } : { k: PRAYERS[i][0], d: at(PRAYERS[i][1]) };
@@ -39,7 +95,7 @@ const DAILY = { Main: ['i', 'count', 'done'], Home: ['done'], Tasbih: ['counts']
 const TRANSIENT = ['hold', 'pick', 'menu', 'confirmDel', 'editing', 'nav', 'scene', 'view', 'q', 'adding', 'draft', 'upto', 'vis', 'open', 't', 'undo', 'confirmReset', 'resetDone', 'moving', 'visA'];
 const HOOKS = {
   Home: {
-    props: () => ({ clock: setting('h24', false) ? '24' : '12', friday: new Date().getDay() === 5 }),
+    props: () => ({ clock: setting('h24', false) ? '24' : '12', friday: new Date().getDay() === 5, times: todayTimes() }),
   },
   Main: {
     init: (inst) => { const m = isMorningNow(); if (inst.state.morning !== m) Object.assign(inst.state, { morning: m, i: 0, count: 0, done: false }); }
@@ -288,5 +344,6 @@ async function load(name) {
   current = 'Home';
   render();
   if (start !== 'Home' && SCREENS.includes(start)) go(start);
+  locate();
   setInterval(() => { checkClock(); if (current === 'Home') render(); }, 1000);
 })().catch((e) => { console.error(e); showError(); });
