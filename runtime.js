@@ -2,7 +2,7 @@
 // (x-dc templates + DCLogic classes) as a single-page app on a phone.
 'use strict';
 
-const SCREENS = ['Home', 'Main', 'Quran', 'Tasbih', 'Settings'];
+const SCREENS = ['Home', 'Main', 'Quran', 'Tasbih', 'Dua', 'Settings'];
 const PARTS = ['Nav', 'Scene'];
 const defs = {};          // name -> { root, Component }
 // a corrupted or unreadable entry is dropped instead of breaking every launch
@@ -97,6 +97,7 @@ const HOOKS = {
   Home: {
     props: () => ({ clock: setting('h24', false) ? '24' : '12', friday: new Date().getDay() === 5, times: todayTimes() }),
   },
+  Dua: { init: (inst) => { inst.state.open = null; } },   // the tab always opens on the grid
   Main: {
     init: (inst) => { const m = isMorningNow(); if (inst.state.morning !== m) Object.assign(inst.state, { morning: m, i: 0, count: 0, done: false }); }
   }
@@ -267,6 +268,9 @@ function go(name, fromHistory) {
   else if (from !== name) history.pushState({ dc: 1 }, '', '#' + name);
 }
 window.addEventListener('popstate', () => {
+  // a screen can handle back itself first (Dua: an open situation goes back to the grid)
+  const inst = screens[current];
+  if (inst && inst.back && inst.back()) { history.pushState({ dc: 1 }, '', '#' + current); return; }
   const name = history.state && history.state.dc ? location.hash.slice(1) : 'Home';
   if (name !== current) go(SCREENS.includes(name) ? name : 'Home', true);
 });
