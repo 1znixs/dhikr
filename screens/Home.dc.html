@@ -123,7 +123,8 @@ class Component extends DCLogic {
       maghrib: { top: '#07040A', mid: '#26100C', hor: '#6A2A10', sun: '#E0702A', sx: 300, sy: 244, sr: 26, so: 0.95, far: '#120806', moon: false, starO: 0.25, label: '#D08A55', next: 'العشاء', left: '01:21:48' },
       isha:    { top: '#000000', mid: '#02030A', hor: '#070912', sun: '#C08E58', sx: 195, sy: 400, sr: 0,  so: 0,    far: '#04050A', moon: true,  starO: 1,   label: '#A8743F', next: 'الفجر', left: '09:46:22' }
     };
-    const P = [['fajr','الفجر','05:11'],['shuruq','الشروق','06:41'],['dhuhr','الظهر','11:53'],['asr','العصر','14:40'],['maghrib','المغرب','17:00'],['isha','العشاء','18:22']];
+    const T = Object.assign({ fajr: '05:11', shuruq: '06:41', dhuhr: '11:53', asr: '14:40', maghrib: '17:00', isha: '18:22' }, this.props.times);
+    const P = [['fajr','الفجر',T.fajr],['shuruq','الشروق',T.shuruq],['dhuhr','الظهر',T.dhuhr],['asr','العصر',T.asr],['maghrib','المغرب',T.maghrib],['isha','العشاء',T.isha]];
     const now = new Date();
     const at = (t, nextDay) => { const [h, m] = t.split(':').map(Number); const x = new Date(now); x.setHours(h, m, 0, 0); if (nextDay) x.setDate(x.getDate() + 1); return x; };
     let key = 'isha'; P.forEach((p) => { if (at(p[2]) <= now) key = p[0]; });
