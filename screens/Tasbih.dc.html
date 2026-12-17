@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>السبحة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&amp;family=Mirza:wght@400;500&amp;family=Changa:wght@300;400;500;600&amp;family=Chakra+Petch:wght@300;400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+a{color:#C08E58}a:hover{color:#F0A55A}
+button{font:inherit}
+input{font:inherit}
+input::placeholder{color:#6B4A2A}
+input[type=number]{-moz-appearance:textfield}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+@keyframes rise{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; background: #000000; color: #C08E58; font-family: 'Changa', system-ui, sans-serif; display: flex; flex-direction: column; padding: 52px 20px 80px; position: relative; overflow: hidden">
+
+  <sc-if value="{{ isList }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; align-items: center; gap: 12px; margin: 0 6px 10px">
+      <h1 style="margin: 0; font-size: 26px; font-weight: 600; color: #C08E58">السبحة</h1>
+      <sc-if value="{{ notEditing }}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{ toggleEdit }}" aria-label="تعديل السبحة" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #3D2612; background: #0B0704; color: #C08E58; cursor: pointer; display: flex; align-items: center; justify-content: center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path><path d="M13.5 6.5l4 4"></path></svg>
+        </button>
+      </sc-if>
+      <sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ toggleEdit }}" style="border: none; border-radius: 999px; background: #C08E58; color: #000; padding: 0 20px; min-height: 44px; font-size: 14px; font-weight: 600; cursor: pointer">تم</button>
+      </sc-if>
+    </div>
+
+    <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; padding-bottom: 24px; scrollbar-width: none">
+      <sc-for list="{{ items }}" as="it" hint-placeholder-count="7">
+        <button onClick="{{ it.rowClick }}" style="display: flex; align-items: center; gap: 12px; background: none; border: none; border-bottom: 1px solid #1A1008; border-radius: 0; padding: 8px 6px; min-height: 68px; cursor: pointer; color: #C08E58; text-align: right; flex-shrink: 0">
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0">
+            <span style="font-family: 'Amiri Quran', 'Mirza', serif; font-size: 20px; line-height: 1.9">{{ it.ar }}</span>
+            <span style="font-size: 12px; color: #A8743F"><span dir="ltr" style="font-family: 'Chakra Petch', sans-serif">{{ it.target }}</span> مرة</span>
+          </span>
+          <sc-if value="{{ notEditing }}" hint-placeholder-val="{{ true }}">
+            <span style="position: relative; width: 52px; height: 52px; flex-shrink: 0">
+              <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true" style="position: absolute; inset: 0; transform: rotate(-90deg)">
+                <circle cx="26" cy="26" r="22" fill="none" stroke="#24170B" stroke-width="4"></circle>
+                <circle cx="26" cy="26" r="22" fill="none" stroke="#C08E58" stroke-width="4" stroke-linecap="round" stroke-dasharray="138.23" stroke-dashoffset="{{ it.off }}"></circle>
+              </svg>
+              <span dir="ltr" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Chakra Petch', sans-serif; font-size: 14px">{{ it.count }}</span>
+            </span>
+          </sc-if>
+          <sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
+            <span style="display: flex; align-items: center; gap: 4px; flex-shrink: 0">
+              <span onClick="{{ it.minus }}" role="button" aria-label="أقل" style="width: 36px; height: 36px; border-radius: 50%; border: 1px solid #3D2612; display: flex; align-items: center; justify-content: center; font-size: 20px">−</span>
+              <span dir="ltr" style="font-family: 'Chakra Petch', sans-serif; font-size: 17px; min-width: 36px; text-align: center">{{ it.target }}</span>
+              <span onClick="{{ it.plus }}" role="button" aria-label="أكثر" style="width: 36px; height: 36px; border-radius: 50%; border: 1px solid #3D2612; display: flex; align-items: center; justify-content: center; font-size: 20px">+</span>
+              <span onClick="{{ it.del }}" role="button" aria-label="حذف" style="width: 36px; height: 36px; margin-right: 4px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #A8743F">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+              </span>
+            </span>
+          </sc-if>
+        </button>
+      </sc-for>
+
+      <sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ openAdd }}" style="margin-top: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px dashed #3D2612; border-radius: 16px; background: none; color: #C08E58; min-height: 52px; font-size: 17px; cursor: pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+          إضافة تسبيحة
+        </button>
+        <button onClick="{{ resetAll }}" style="margin-top: 8px; flex-shrink: 0; align-self: center; border: none; background: none; color: #A8743F; min-height: 44px; font-size: 14px; cursor: pointer">استعادة القائمة الافتراضية</button>
+      </sc-if>
+    </div>
+
+    <sc-if value="{{ adding }}" hint-placeholder-val="{{ false }}">
+      <div onClick="{{ closeAdd }}" style="position: absolute; inset: 0; background: rgba(0,0,0,0.6); z-index: 25"></div>
+      <div style="position: absolute; left: 12px; right: 12px; bottom: 92px; z-index: 26; background: #0B0704; border: 1px solid #3D2612; border-radius: 24px; padding: 16px; display: flex; flex-direction: column; gap: 14px; animation: rise 0.25s cubic-bezier(.2,.8,.2,1)">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span style="font-size: 20px; font-weight: 600">إضافة تسبيحة</span>
+          <button onClick="{{ closeAdd }}" style="background: none; border: none; color: #A8743F; font-size: 14px; min-height: 44px; cursor: pointer">إلغاء</button>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <sc-for list="{{ suggest }}" as="g" hint-placeholder-count="6">
+            <button onClick="{{ g.pick }}" style="border: 1px solid {{ g.bd }}; background: {{ g.bg }}; color: {{ g.fg }}; border-radius: 999px; padding: 2px 12px; min-height: 40px; font-family: 'Amiri Quran', 'Mirza', serif; font-size: 16px; cursor: pointer">{{ g.ar }}</button>
+          </sc-for>
+        </div>
+        <input value="{{ draftAr }}" onInput="{{ setAr }}" placeholder="أو اكتب ذكرًا" aria-label="نص الذكر" style="background: #000; border: 1px solid #3D2612; border-radius: 14px; padding: 10px 14px; min-height: 48px; box-sizing: border-box; color: #C08E58; font-family: 'Amiri Quran', 'Mirza', serif; font-size: 20px; outline: none">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span style="font-size: 17px">العدد</span>
+          <span style="display: flex; align-items: center; gap: 8px">
+            <button onClick="{{ draftMinus }}" aria-label="أقل" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #3D2612; background: none; color: #C08E58; font-size: 20px; cursor: pointer">−</button>
+            <input type="number" inputmode="numeric" min="1" value="{{ draftT }}" onInput="{{ setT }}" aria-label="العدد" dir="ltr" style="width: 72px; background: #000; border: 1px solid #3D2612; border-radius: 12px; padding: 8px 0; text-align: center; color: #C08E58; font-family: 'Chakra Petch', sans-serif; font-size: 20px; outline: none">
+            <button onClick="{{ draftPlus }}" aria-label="أكثر" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #3D2612; background: none; color: #C08E58; font-size: 20px; cursor: pointer">+</button>
+          </span>
+        </div>
+        <button onClick="{{ add }}" style="border: none; border-radius: 16px; background: {{ addBg }}; color: {{ addFg }}; min-height: 52px; font-size: 17px; font-weight: 600; cursor: pointer">إضافة</button>
+      </div>
+    </sc-if>
+  </sc-if>
+
+  <sc-if value="{{ isCount }}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 6px">
+      <button onClick="{{ back }}" style="background: none; border: none; font-size: 14px; color: #A8743F; padding: 10px 0; cursor: pointer; min-height: 44px">→ القائمة</button>
+      <span style="font-size: 14px; color: #A8743F"><span dir="ltr" style="font-family: 'Chakra Petch', sans-serif">{{ cur.target }}</span> مرة</span>
+    </div>
+    <div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 0 8px">
+      <p style="margin: 0; font-family: 'Amiri Quran', 'Mirza', serif; font-size: 38px; line-height: 2; text-align: center">{{ cur.ar }}</p>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 18px; padding-bottom: 16px">
+      <button onClick="{{ tap }}" aria-label="عدّ" style="position: relative; width: 224px; height: 224px; border-radius: 50%; background: #070604; border: none; padding: 0; cursor: pointer; color: #C08E58">
+        <svg width="224" height="224" viewBox="0 0 224 224" aria-hidden="true" style="position: absolute; inset: 0; transform: rotate(-90deg)">
+          <circle cx="112" cy="112" r="100" fill="none" stroke="#24170B" stroke-width="6"></circle>
+          <circle cx="112" cy="112" r="100" fill="none" stroke="#C08E58" stroke-width="6" stroke-linecap="round" stroke-dasharray="628.32" stroke-dashoffset="{{ cur.bigOff }}" style="transition: stroke-dashoffset 0.2s ease"></circle>
+        </svg>
+        <span style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px">
+          <span dir="ltr" style="font-family: 'Chakra Petch', sans-serif; font-size: 60px; font-weight: 300; line-height: 1">{{ cur.count }}</span>
+          <span style="font-size: 14px; color: #A8743F">من <span dir="ltr" style="font-family: 'Chakra Petch', sans-serif">{{ cur.target }}</span></span>
+        </span>
+      </button>
+      <button onClick="{{ reset }}" aria-label="إعادة" style="width: 44px; height: 44px; border-radius: 50%; background: none; border: 1px solid #3D2612; color: #A8743F; cursor: pointer; display: flex; align-items: center; justify-content: center">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
+      </button>
+    </div>
+  </sc-if>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 20"><dc-import name="Nav" active="3" hint-size="390px,80px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  static DEF = [
+    { id: 'subhan', ar: 'سُبْحَانَ اللهِ', t: 33 },
+    { id: 'hamd', ar: 'الحَمْدُ لِلَّهِ', t: 33 },
+    { id: 'akbar', ar: 'اللهُ أَكْبَرُ', t: 34 },
+    { id: 'bihamdih', ar: 'سُبْحَانَ اللهِ وَبِحَمْدِهِ', t: 100 },
+    { id: 'istighfar', ar: 'أَسْتَغْفِرُ اللهَ', t: 100 },
+    { id: 'tahlil', ar: 'لَا إِلَهَ إِلَّا اللهُ', t: 100 },
+    { id: 'salawat', ar: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ', t: 100 }
+  ];
+  static MORE = [
+    { ar: 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ', t: 100 },
+    { ar: 'سُبْحَانَ اللهِ العَظِيمِ', t: 100 },
+    { ar: 'حَسْبِيَ اللهُ وَنِعْمَ الوَكِيلُ', t: 7 },
+    { ar: 'لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ', t: 100 }
+  ];
+  constructor(props) {
+    super(props);
+    this.state = { list: Component.DEF.map((x) => Object.assign({}, x)), open: null, editing: false, adding: false, draft: { ar: '', t: 33 }, counts: { subhan: 33, hamd: 21, bihamdih: 40 } };
+  }
+  renderVals() {
+    const C = Component, s = this.state, c = s.counts, ed = s.editing, list = s.list;
+    const setList = (fn) => this.setState({ list: list.map(fn) });
+    const step = (v, d) => Math.max(1, v + d * (v >= 100 ? 10 : 1));
+    const items = list.map((x) => {
+      const n = c[x.id] || 0, frac = Math.min(n / x.t, 1);
+      return { id: x.id, ar: x.ar, target: x.t, count: n,
+        off: (138.23 * (1 - frac)).toFixed(2), bigOff: (628.32 * (1 - frac)).toFixed(2),
+        rowClick: () => { if (!ed) this.setState({ open: x.id }); },
+        minus: (e) => { e.stopPropagation(); setList((y) => y.id === x.id ? Object.assign({}, y, { t: step(y.t, -1) }) : y); },
+        plus: (e) => { e.stopPropagation(); setList((y) => y.id === x.id ? Object.assign({}, y, { t: step(y.t, 1) }) : y); },
+        del: (e) => { e.stopPropagation(); this.setState({ list: list.filter((y) => y.id !== x.id) }); } };
+    });
+    const cur = items.find((x) => x.id === s.open) || null;
+    const d = s.draft;
+    const suggest = C.DEF.concat(C.MORE).map((g) => {
+      const on = d.ar === g.ar;
+      return { ar: g.ar, bd: on ? '#C08E58' : '#3D2612', bg: on ? '#C08E58' : 'transparent', fg: on ? '#000' : '#C08E58',
+        pick: () => this.setState({ draft: { ar: g.ar, t: g.t } }) };
+    });
+    const ok = d.ar.trim().length > 0 && d.t >= 1;
+    return {
+      items, cur: cur || { ar: '', target: 1, count: 0, bigOff: 628.32 },
+      isList: !cur, isCount: !!cur, editing: ed, notEditing: !ed, adding: s.adding,
+      toggleEdit: () => this.setState({ editing: !ed, adding: false }),
+      resetAll: () => this.setState({ list: C.DEF.map((x) => Object.assign({}, x)) }),
+      openAdd: () => this.setState({ adding: true, draft: { ar: '', t: 33 } }),
+      closeAdd: () => this.setState({ adding: false }),
+      suggest, draftAr: d.ar, draftT: d.t,
+      setAr: (e) => this.setState({ draft: { ar: e.target.value, t: d.t } }),
+      setT: (e) => { const v = parseInt(e.target.value, 10); this.setState({ draft: { ar: d.ar, t: isNaN(v) ? 1 : Math.min(9999, Math.max(1, v)) } }); },
+      draftMinus: () => this.setState({ draft: { ar: d.ar, t: step(d.t, -1) } }),
+      draftPlus: () => this.setState({ draft: { ar: d.ar, t: step(d.t, 1) } }),
+      addBg: ok ? '#C08E58' : '#24170B', addFg: ok ? '#000' : '#6B4A2A',
+      add: () => { if (!ok) return; this.setState({ list: list.concat([{ id: 'c' + Date.now(), ar: d.ar.trim(), t: d.t }]), adding: false }); },
+      back: () => this.setState({ open: null }),
+      tap: () => {
+        const x = list.find((y) => y.id === s.open); if (!x) return;
+        const n = (c[x.id] || 0) + 1;
+        if (navigator.vibrate) navigator.vibrate(n === x.t ? [40, 60, 40] : 15);
+        this.setState({ counts: Object.assign({}, c, { [x.id]: n > x.t ? 1 : n }) });
+      },
+      reset: () => this.setState({ counts: Object.assign({}, c, { [s.open]: 0 }) })
+    };
+  }
+}
+</script>
+</body>
+</html>

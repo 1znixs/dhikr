@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>مشهد الوقت</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 360px; background: #000000">
+  <svg width="390" height="360" viewBox="0 0 390 360" aria-hidden="true" style="display: block">
+    <defs>
+      <linearGradient id="{{ ids.fade }}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#000" stop-opacity="0"></stop>
+        <stop offset="1" stop-color="#000" stop-opacity="1"></stop>
+      </linearGradient>
+    </defs>
+    <rect width="390" height="360" fill="{{ sc.c0 }}"></rect>
+    <sc-for list="{{ rings }}" as="r" hint-placeholder-count="4">
+      <circle cx="{{ sc.lx }}" cy="{{ sc.ly }}" r="{{ r.r }}" fill="{{ r.c }}"></circle>
+    </sc-for>
+    <sc-for list="{{ stars }}" as="s" hint-placeholder-count="18">
+      <circle cx="{{ s.x }}" cy="{{ s.y }}" r="{{ s.r }}" fill="#F3D9B5" opacity="{{ s.o }}"></circle>
+    </sc-for>
+    <sc-if value="{{ sc.moon }}" hint-placeholder-val="{{ false }}">
+      <g transform="translate(305 78)"><path d="M0 -14 A14 14 0 1 0 0 14 A18 18 0 0 1 0 -14 Z" fill="#E9C995" opacity="0.9"></path></g>
+    </sc-if>
+    <g opacity="{{ sc.so }}">
+      <circle cx="{{ sc.sx }}" cy="{{ sc.sy }}" r="{{ sc.sr }}" fill="{{ sc.sun }}"></circle>
+      <path d="{{ shine.d }}" fill="none" stroke="#FFF1D6" stroke-width="{{ shine.w }}" stroke-linecap="round"></path>
+    </g>
+
+    <path d="M0 296 C 80 276, 150 286, 220 274 C 290 262, 340 276, 390 270 L390 360 L0 360 Z" fill="{{ sc.far }}"></path>
+    <path d="M0 318 C 70 300, 150 296, 210 308 C 280 320, 350 312, 390 316 L390 360 L0 360 Z" fill="#000000"></path>
+
+    <g fill="{{ mq }}">
+      <rect x="66" y="270" width="92" height="40"></rect>
+      <path d="M86 272 C 86 246, 102 236, 112 226 C 122 236, 138 246, 138 272 Z"></path>
+      <rect x="111" y="214" width="2" height="13"></rect>
+      <path d="M108 212 a5 5 0 1 0 8 0 a4 4 0 1 1 -8 0 z"></path>
+      <rect x="54" y="214" width="8" height="96"></rect>
+      <rect x="51" y="236" width="14" height="4" rx="1"></rect>
+      <path d="M53 215 L58 198 L63 215 Z"></path>
+      <rect x="162" y="214" width="8" height="96"></rect>
+      <rect x="159" y="236" width="14" height="4" rx="1"></rect>
+      <path d="M161 215 L166 198 L171 215 Z"></path>
+    </g>
+    <g fill="{{ sc.win }}" opacity="{{ sc.winO }}">
+      <rect x="80" y="282" width="8" height="14" rx="4"></rect>
+      <rect x="98" y="282" width="8" height="14" rx="4"></rect>
+      <rect x="118" y="282" width="8" height="14" rx="4"></rect>
+      <rect x="136" y="282" width="8" height="14" rx="4"></rect>
+    </g>
+  </svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;scene&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;fajr&quot;,&quot;shuruq&quot;,&quot;dhuhr&quot;,&quot;asr&quot;,&quot;maghrib&quot;,&quot;isha&quot;],&quot;default&quot;:&quot;shuruq&quot;},&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:360}}">
+class Component extends DCLogic {
+  renderVals() {
+    const S = {
+      fajr: { c0: '#0A1030', lx: 240, ly: 276, glow: '#D89670', R: 160, sun: '#F2A070', sx: 240, sy: 276, sr: 22, h1: 0, h2: 0, so: 1, far: '#0E1330', moon: true, starO: 0.4, win: '#C08E58', winO: 0.55 },
+      shuruq: { c0: '#262C55', lx: 250, ly: 262, glow: '#F0A060', R: 150, sun: '#FFB45A', sx: 250, sy: 262, sr: 28, h1: 48, h2: 78, so: 1, far: '#2A1A1A', moon: false, starO: 0, win: '#C08E58', winO: 0 },
+      dhuhr: { c0: '#14457A', lx: 318, ly: 92, glow: '#A8D0E6', R: 112, sun: '#FFD890', sx: 318, sy: 92, sr: 20, h1: 34, h2: 56, so: 1, far: '#183448', moon: false, starO: 0, win: '#0F3D42', winO: 1 },
+      asr: { c0: '#2C5A84', lx: 335, ly: 205, glow: '#F4CC94', R: 112, sun: '#FFD08A', sx: 335, sy: 205, sr: 20, h1: 34, h2: 56, so: 1, far: '#22384A', moon: false, starO: 0, win: '#0F3D42', winO: 1 },
+      maghrib: { c0: '#1A1230', lx: 290, ly: 262, glow: '#F08A4A', R: 150, sun: '#F59A48', sx: 290, sy: 262, sr: 26, h1: 44, h2: 73, so: 1, far: '#1E0F10', moon: false, starO: 0.75, win: '#C08E58', winO: 0.45 },
+      isha: { c0: '#000000', lx: 305, ly: 78, glow: '#2E3456', R: 80, sun: '#C08E58', sx: 195, sy: 420, sr: 0, h1: 0, h2: 0, so: 0, far: '#121630', moon: true, starO: 1, win: '#C08E58', winO: 0.7 }
+    };
+
+
+    const k = S[this.props.scene] ? this.props.scene : 'asr';
+    const sc = S[k];
+    const pts = [[30,40,1],[70,90,0.8],[110,30,1.2],[150,70,0.7],[200,25,1],[240,95,0.9],[260,45,0.7],[330,130,1],[360,40,1.2],[20,140,0.8],[90,180,0.6],[175,130,1],[220,170,0.7],[350,190,0.8],[130,110,0.6],[285,20,0.8],[50,210,0.7],[380,95,0.6]];
+    const stars = pts.map((p, i) => ({ x: p[0], y: p[1], r: p[2], o: (sc.starO * (0.4 + (i % 3) * 0.3)).toFixed(2) }));
+    const ids = { soft: 'soft-' + k, halo: 'halo-' + k, fade: 'fade-' + k, softUrl: 'url(#soft-' + k + ')', haloUrl: 'url(#halo-' + k + ')', fadeUrl: 'url(#fade-' + k + ')' };
+    const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+    const rings = [[1.2, 0.13], [0.86, 0.26], [0.64, 0.4], [0.44, 0.56]].map((x) => ({ r: Math.round(sc.R * x[0]), c: mix(sc.c0, sc.glow, x[1]) }));
+    const rad = (d) => d * Math.PI / 180, rr = sc.sr * 0.68;
+    const pt = (d) => (sc.sx + rr * Math.cos(rad(d))).toFixed(1) + ' ' + (sc.sy - rr * Math.sin(rad(d))).toFixed(1);
+    const shine = { d: sc.sr ? 'M' + pt(115) + ' A' + rr + ' ' + rr + ' 0 0 0 ' + pt(155) : 'M0 0', w: (sc.sr * 0.2).toFixed(1) };
+    return { rings, shine, sc, stars, ids, mq: '#000000' };
+  }
+}
+</script>
+</body>
+</html>

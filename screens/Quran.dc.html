@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>القرآن</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&amp;family=Mirza:wght@400;500&amp;family=Changa:wght@300;400;500;600&amp;family=Chakra+Petch:wght@300;400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+button{font:inherit}
+input{font:inherit}
+input::placeholder{color:#6B4A2A}
+.scroll::-webkit-scrollbar{width:0}
+@keyframes drop{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
+@keyframes rise{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+@keyframes shakeA{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes shakeB{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes tabIn{from{opacity:0}to{opacity:1}}
+@keyframes slideIn{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; background: #000000; color: #C08E58; font-family: 'Changa', system-ui, sans-serif; position: relative; overflow: hidden; display: flex; flex-direction: column; padding-bottom: 76px">
+
+  <sc-if value="{{ isRead }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-direction: column; height: 100%; animation: tabIn 0.15s ease-out">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 52px 20px 8px">
+        <h1 style="margin: 0; font-size: 26px; font-weight: 600; padding: 0 4px">القرآن</h1>
+        <div style="text-align: left; line-height: 1.3; padding: 0 4px">
+          <div style="font-size: 14px; color: #A8743F">الجزء <span style="font-family: 'Chakra Petch', sans-serif">{{ curJuz }}</span></div>
+        </div>
+      </div>
+
+      <div style="padding: 4px 20px 6px; position: relative; z-index: 3; display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center">
+        <button onClick="{{ toggleMenu }}" style="justify-self: start; max-width: 100%; min-width: 0; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; background: #0B0704; border: 1px solid #24170B; border-radius: 999px; padding: 6px 14px 6px 12px; min-height: 40px; color: #C08E58; cursor: pointer">
+          <span style="width: 12px; height: 12px; border-radius: 50%; background: {{ activeColor }}; flex-shrink: 0"></span>
+          <span style="font-size: 14px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ activeName }}</span>
+          <span style="font-size: 12px; color: #A8743F; flex-shrink: 0; transition: transform 0.2s; display: inline-block; transform: {{ chevron }}">▼</span>
+        </button>
+        <button onClick="{{ openList }}" aria-label="فهرس السور" style="min-height: 48px; padding: 0 10px; border: none; background: none; color: #C08E58; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; line-height: 1.15">
+          <span style="font-size: 11px; color: #8E6334">السور</span>
+          <span style="display: inline-flex; align-items: center; gap: 6px; font-family: 'Amiri Quran', 'Mirza', serif; font-size: 20px; white-space: nowrap">{{ visName }}</span>
+        </button>
+        <span></span>
+
+        <sc-if value="{{ menu }}" hint-placeholder-val="{{ false }}">
+          <div style="position: absolute; top: calc(100% + 6px); right: 18px; width: 240px; background: #0B0704; border: 1px solid #3D2612; border-radius: 20px; padding: 8px; max-height: 560px; overflow-y: auto; scrollbar-width: none; box-sizing: border-box; animation: drop 0.22s ease-out; box-shadow: 0 12px 40px #000">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 4px 8px 8px">
+              <sc-if value="{{ notEditing }}" hint-placeholder-val="{{ true }}">
+                <button onClick="{{ toggleEdit }}" aria-label="تعديل العلامات" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #3D2612; background: none; color: #C08E58; cursor: pointer; display: flex; align-items: center; justify-content: center">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path><path d="M13.5 6.5l4 4"></path></svg>
+                </button>
+              </sc-if>
+              <sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
+                <button onClick="{{ toggleEdit }}" style="border: none; border-radius: 999px; background: #C08E58; color: #000; padding: 4px 16px; min-height: 44px; font-size: 14px; font-weight: 600; cursor: pointer">تم</button>
+              </sc-if>
+              <span style="font-size: 14px; color: #A8743F">علاماتي</span>
+            </div>
+
+            <sc-if value="{{ notEditing }}" hint-placeholder-val="{{ true }}">
+              <sc-for list="{{ pins }}" as="p" hint-placeholder-count="3">
+                <button onClick="{{ p.choose }}" style="width: 100%; display: flex; align-items: center; justify-content: flex-start; gap: 10px; background: {{ p.rowBg }}; border: none; border-radius: 12px; padding: 4px 10px; min-height: 46px; color: #C08E58; cursor: pointer; text-align: right">
+                  <span style="width: 12px; height: 12px; border-radius: 50%; background: {{ p.color }}; flex-shrink: 0"></span>
+                  <span style="display: flex; flex-direction: column; line-height: 1.25; min-width: 0">
+                    <span style="font-size: 14px">{{ p.name }}</span>
+                    <span style="font-size: 12px; color: #A8743F">{{ p.where }} · <span dir="ltr" style="font-family: 'Chakra Petch', sans-serif">{{ p.pct }}</span></span>
+                  </span>
+                </button>
+              </sc-for>
+            </sc-if>
+
+            <sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
+              <sc-for list="{{ pins }}" as="p" hint-placeholder-count="3">
+                <div style="display: flex; flex-direction: column; gap: 8px; padding: 10px; border-bottom: 1px solid #24170B">
+                  <div style="display: flex; align-items: center; gap: 8px">
+                    <input value="{{ p.name }}" onInput="{{ p.rename }}" aria-label="اسم العلامة" style="flex: 1; min-width: 0; background: #000; border: 1px solid #3D2612; border-radius: 10px; padding: 6px 10px; color: #C08E58; font-size: 14px; outline: none">
+                    <button onClick="{{ p.del }}" style="border: 1px solid #3D2612; border-radius: 10px; background: {{ p.delBg }}; color: {{ p.delCol }}; padding: 6px 10px; min-height: 44px; font-size: 12px; cursor: pointer; white-space: nowrap">{{ p.delLabel }}</button>
+                  </div>
+                  <div style="display: flex; gap: 10px; padding-right: 2px">
+                    <sc-for list="{{ p.swatches }}" as="s" hint-placeholder-count="5">
+                      <button onClick="{{ s.pick }}" aria-label="لون" style="width: 32px; height: 32px; border-radius: 50%; background: {{ s.c }}; border: 2px solid {{ s.ring }}; cursor: pointer; padding: 0"></button>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-for>
+              <button onClick="{{ addPin }}" style="width: 100%; margin-top: 6px; border: 1px dashed #3D2612; border-radius: 14px; background: none; color: #C08E58; padding: 10px; min-height: 44px; font-size: 14px; cursor: pointer">+ علامة جديدة</button>
+            </sc-if>
+          </div>
+        </sc-if>
+      </div>
+
+      <div class="scroll" onClick="{{ closeAll }}" onScroll="{{ onScroll }}" style="flex: 1; overflow-y: auto; padding: 4px 22px 120px">
+        <sc-for list="{{ surahs }}" as="sr" hint-placeholder-count="2">
+        <section data-sn="{{ sr.n }}" style="padding-bottom: 18px">
+        <div style="margin: 10px 0 8px; border: 1px solid #3D2612; border-radius: 14px; padding: 6px; text-align: center; font-size: 17px; color: #C08E58">سورة {{ sr.name }}</div>
+        <sc-if value="{{ sr.basmala }}" hint-placeholder-val="{{ false }}">
+          <div style="text-align: center; font-family: 'Amiri Quran', 'Mirza', serif; font-size: 22px; line-height: 2.2; color: #C08E58">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+        </sc-if>
+        <div style="text-align: justify; font-family: 'Amiri Quran', 'Mirza', serif; font-size: 24px; line-height: 2.4; color: #C08E58; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none">
+          <sc-for list="{{ sr.ayat }}" as="a" hint-placeholder-count="5">
+            <span onPointerDown="{{ a.down }}" onPointerUp="{{ a.up }}" onPointerLeave="{{ a.up }}" onPointerCancel="{{ a.up }}" onContextMenu="{{ a.ctx }}" style="border-radius: 8px; background: {{ a.bg }}; transition: background {{ a.tr }}"><span style="color: #c08e58">{{ a.t }}</span> <span style="position: relative; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; vertical-align: middle"><svg width="30" height="30" viewBox="0 0 30 30" style="position: absolute; inset: 0" aria-hidden="true"><rect x="6" y="6" width="18" height="18" rx="2" fill="{{ a.f1 }}" stroke="{{ a.s1 }}" stroke-width="{{ a.w }}"></rect><rect x="6" y="6" width="18" height="18" rx="2" transform="rotate(45 15 15)" fill="{{ a.f2 }}" stroke="{{ a.s2 }}" stroke-width="{{ a.w }}"></rect><circle cx="15" cy="15" r="7.5" fill="{{ a.f3 }}" stroke="{{ a.s3 }}" stroke-width="{{ a.w3 }}"></circle><text x="15" y="15.5" text-anchor="middle" dominant-baseline="central" fill="{{ a.mcol }}" style="font-family: 'Changa', sans-serif; font-size: 12px; font-weight: 500">{{ a.n }}</text></svg></span> </span>
+          </sc-for>
+        </div>
+        <sc-if value="{{ sr.more }}" hint-placeholder-val="{{ false }}">
+          <p style="text-align: center; color: #6B4A2A; font-size: 14px; margin: 14px 0 0">… بقية السورة في التطبيق</p>
+        </sc-if>
+        </section>
+        </sc-for>
+      </div>
+
+      <sc-if value="{{ picking }}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; left: {{ popX }}; top: {{ popTop }}; bottom: {{ popBottom }}; width: {{ popW }}; z-index: 15; background: #140C05; border: 1px solid #3D2612; border-radius: 20px; padding: 8px; box-sizing: border-box; animation: pop 0.18s cubic-bezier(.2,.8,.2,1); transform-origin: {{ popOrigin }}; box-shadow: 0 10px 30px #000">
+          <span style="position: absolute; left: {{ tailX }}; top: {{ tailY }}; width: 12px; height: 12px; box-sizing: border-box; background: #140C05; border: solid #3D2612; border-width: {{ tailBorder }}; transform: rotate(45deg)"></span>
+          <sc-if value="{{ showErr }}" hint-placeholder-val="{{ false }}">
+            <p role="alert" style="position: relative; margin: 2px 4px 8px; text-align: center; font-size: 13px; color: #E8705F; animation: {{ errAnim }} 0.4s ease-in-out">الحد الأقصى ٣ علامات لكل آية</p>
+          </sc-if>
+          <div style="position: relative; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none">
+            <sc-for list="{{ pins }}" as="p" hint-placeholder-count="3">
+              <button onClick="{{ p.placeHere }}" style="flex: 0 0 64px; width: 64px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; color: #A8743F; cursor: pointer; padding: 0">
+                <span style="width: 34px; height: 34px; border-radius: 50%; background: {{ p.color }}; flex-shrink: 0; box-shadow: {{ p.ring }}"></span>
+                <span style="font-size: 12px; width: 100%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ p.name }}</span>
+              </button>
+            </sc-for>
+            <button onClick="{{ addHere }}" aria-label="علامة جديدة هنا" style="flex: 0 0 64px; width: 64px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; color: #A8743F; cursor: pointer; padding: 0">
+              <span style="width: 34px; height: 34px; box-sizing: border-box; border-radius: 50%; border: 1px dashed #A8743F; display: flex; align-items: center; justify-content: center; color: #C08E58"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span>
+              <span style="font-size: 12px">جديدة</span>
+            </button>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isList }}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-direction: column; height: 100%; animation: slideIn 0.3s cubic-bezier(.2,.8,.2,1)">
+      <div style="padding: 44px 18px 10px; display: flex; flex-direction: column; gap: 12px">
+        <button onClick="{{ backRead }}" style="align-self: flex-start; background: none; border: none; font-size: 14px; color: #A8743F; padding: 10px 0 0; cursor: pointer; min-height: 40px">→ القراءة</button>
+        <h1 style="margin: 0; font-size: 26px; font-weight: 600">السور</h1>
+        <div style="display: flex; align-items: center; gap: 8px; border: 1px solid #3D2612; border-radius: 16px; padding: 0 14px; min-height: 48px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A8743F" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+          <input value="{{ q }}" onInput="{{ setQ }}" placeholder="ابحث باسم السورة" aria-label="ابحث باسم السورة" style="flex: 1; min-width: 0; background: none; border: none; color: #C08E58; font-size: 17px; outline: none; padding: 10px 0">
+        </div>
+      </div>
+      <div class="scroll" style="flex: 1; overflow-y: auto; padding: 0 18px 30px">
+        <sc-if value="{{ noResults }}" hint-placeholder-val="{{ false }}">
+          <p style="text-align: center; color: #A8743F; font-size: 14px; margin-top: 40px">لا توجد سورة بهذا الاسم</p>
+        </sc-if>
+        <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+          <div style="margin-top: 14px">
+            <div style="display: flex; align-items: center; gap: 8px; padding: 0 4px 8px; font-size: 14px; color: #A8743F">
+              <span style="width: 6px; height: 6px; border-radius: 50%; background: #C08E58"></span>
+              <span>الجزء <span style="font-family: 'Chakra Petch', sans-serif">{{ g.juz }}</span></span>
+              <span style="font-size: 12px; color: #6B4A2A">{{ g.note }}</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <sc-for list="{{ g.items }}" as="s" hint-placeholder-count="2">
+                <button onClick="{{ s.open }}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #070402; border: 1px solid #24170B; border-radius: 16px; padding: 6px 14px; min-height: 52px; color: #C08E58; cursor: pointer; text-align: right">
+                  <span style="display: flex; flex-direction: column; line-height: 1.3">
+                    <span style="font-size: 17px">{{ s.name }}</span>
+                    <span style="font-size: 12px; color: #A8743F">{{ s.pages }}</span>
+                  </span>
+                  <span style="display: flex; align-items: center; gap: 8px">
+                    <sc-for list="{{ s.dots }}" as="d" hint-placeholder-count="0">
+                      <span style="width: 10px; height: 10px; border-radius: 50%; background: {{ d.c }}"></span>
+                    </sc-for>
+                    <span style="width: 34px; height: 34px; border-radius: 50%; border: 1px solid #3D2612; display: flex; align-items: center; justify-content: center; font-family: 'Chakra Petch', sans-serif; font-size: 14px; color: #A8743F">{{ s.n }}</span>
+                  </span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 20"><dc-import name="Nav" active="2" hint-size="390px,80px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { view: 'read', cur: 1, upto: 3, vis: 1, hold: null, menu: false, editing: false, pick: null, q: '', active: 0, confirmDel: null,
+      pins: [
+        { name: 'ختمتي', color: '#2F6B4A', at: '1:5', pct: '3%', t: 1 },
+        { name: 'قراءة الجمعة', color: '#2E5A8C', at: '2:2', pct: '1%', t: 2 },
+        { name: 'مراجعة الحفظ', color: '#8C2F2F', at: '2:1', pct: '0%', t: 3 }
+      ] };
+  }
+  static NAMES = 'الفاتحة البقرة آل_عمران النساء المائدة الأنعام الأعراف الأنفال التوبة يونس هود يوسف الرعد إبراهيم الحجر النحل الإسراء الكهف مريم طه الأنبياء الحج المؤمنون النور الفرقان الشعراء النمل القصص العنكبوت الروم لقمان السجدة الأحزاب سبأ فاطر يس الصافات ص الزمر غافر فصلت الشورى الزخرف الدخان الجاثية الأحقاف محمد الفتح الحجرات ق الذاريات الطور النجم القمر الرحمن الواقعة الحديد المجادلة الحشر الممتحنة الصف الجمعة المنافقون التغابن الطلاق التحريم الملك القلم الحاقة المعارج نوح الجن المزمل المدثر القيامة الإنسان المرسلات النبأ النازعات عبس التكوير الانفطار المطففين الانشقاق البروج الطارق الأعلى الغاشية الفجر البلد الشمس الليل الضحى الشرح التين العلق القدر البينة الزلزلة العاديات القارعة التكاثر العصر الهمزة الفيل قريش الماعون الكوثر الكافرون النصر المسد الإخلاص الفلق الناس'.split(' ').map((s) => s.replace('_', ' '));
+  // first surah starting in each juz (1..30); 0 = no surah starts there
+  static JUZ_START = [1, 0, 3, 4, 0, 5, 6, 7, 8, 9, 10, 12, 13, 15, 17, 19, 21, 23, 26, 28, 30, 34, 37, 40, 42, 46, 52, 58, 67, 78];
+  // first page of each surah in the Madinah mushaf (604 pages)
+  static PAGE = [1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,312,322,332,342,350,359,367,377,385,396,404,411,415,418,428,434,440,446,453,458,467,477,483,489,496,499,502,507,511,515,518,520,523,526,528,531,534,537,542,545,549,551,553,554,556,558,560,562,564,566,568,570,572,574,575,577,578,580,582,583,585,586,587,587,589,590,591,591,592,593,594,595,595,596,596,597,597,598,598,599,599,600,600,601,601,601,602,602,602,603,603,603,604,604,604];
+  static COLORS = ['#2F6B4A', '#2E5A8C', '#8C2F2F', '#5E3F86', '#8A6A1E'];
+  static TEXT = {
+    1: ['بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', 'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ', 'الرَّحْمَٰنِ الرَّحِيمِ', 'مَالِكِ يَوْمِ الدِّينِ', 'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ', 'اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ', 'صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ'],
+    2: ['الم', 'ذَٰلِكَ الْكِتَابُ لَا رَيْبَ فِيهِ هُدًى لِّلْمُتَّقِينَ', 'الَّذِينَ يُؤْمِنُونَ بِالْغَيْبِ وَيُقِيمُونَ الصَّلَاةَ وَمِمَّا رَزَقْنَاهُمْ يُنفِقُونَ']
+  };
+  ind(n) { return String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]); }
+  pagesLabel(k) { return k === 1 ? 'صفحة واحدة' : k === 2 ? 'صفحتان' : k <= 10 ? k + ' صفحات' : k + ' صفحة'; }
+  norm(s) { return s.replace(/[\u064B-\u0652\u0670]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/^ال/, '').replace(/ /g, ''); }
+  setPins(fn) { this.setState({ pins: this.state.pins.map(fn) }); }
+  popPos(el, count) {
+    const w = Math.min(358, count * 68 + 14), h = 76;
+    let cx = 195, top = 420, bot = 450;
+    const root = el && el.closest('div[dir="rtl"]');
+    if (root) { const mk = el.querySelector('svg') || el, rr = root.getBoundingClientRect(), mr = mk.getBoundingClientRect(), k = rr.width / 390 || 1;
+      cx = (mr.left + mr.width / 2 - rr.left) / k; top = (mr.top - rr.top) / k; bot = (mr.bottom - rr.top) / k; }
+    const px = Math.max(16, Math.min(374 - w, cx - w / 2)), above = top - h - 10 > 100 || bot + 10 + h > 760;
+    // above: anchor by bottom so an error line grows the bubble upward, off the ayah number
+    return { popX: px + 'px', popTop: above ? 'auto' : (bot + 10) + 'px', popBottom: above ? (844 - top + 10) + 'px' : 'auto', popW: w + 'px', tailX: Math.max(14, Math.min(w - 26, cx - px - 6)) + 'px', tailY: above ? 'calc(100% - 6px)' : '-6px', tailBorder: above ? '0 1px 1px 0' : '1px 0 0 1px', popOrigin: (cx - px) + 'px ' + (above ? '100%' : '0') };
+  }
+  renderVals() {
+    const s = this.state, C = Component;
+    const pins = s.pins, act = pins[s.active] || pins[0];
+    const surahJuz = (n) => { let j = 1; C.JUZ_START.forEach((st, i) => { if (st && st <= n) j = i + 1; }); return j; };
+    const pinVals = pins.map((p, i) => {
+      const [sn, an] = p.at ? p.at.split(':') : [null, null];
+      const del = s.confirmDel === i;
+      return Object.assign({}, p, {
+        where: sn ? C.NAMES[sn - 1] + ' ' + an : 'لم توضع بعد',
+        rowBg: i === s.active ? '#1A1008' : 'transparent',
+        ring: p.at && p.at === s.pick ? '0 0 0 2px #140C05, 0 0 0 3.5px #F2E6D8' : 'none',
+        choose: () => this.setState(Object.assign({ active: i, menu: false }, sn ? jump(+sn) : {})),
+        placeHere: () => {
+          if (p.at === s.pick) { this.setState({ active: i, pick: null }); return; }
+          if (pins.filter((q) => q.at === s.pick).length >= 3) { this.setState({ errN: (s.errN || 0) + 1, errFor: s.pick }); return; }
+          this.setState({ pins: pins.map((q, k) => k === i ? Object.assign({}, q, { at: s.pick, t: Date.now() }) : q), active: i, pick: null });
+        },
+        rename: (e) => this.setPins((q, k) => k === i ? Object.assign({}, q, { name: e.target.value }) : q),
+        swatches: C.COLORS.map((c) => ({ c, ring: c === p.color ? '#FFE8CC' : 'transparent', pick: () => this.setPins((q, k) => k === i ? Object.assign({}, q, { color: c }) : q) })),
+        delLabel: del ? 'تأكيد الحذف' : 'حذف', delBg: del ? '#3A1410' : 'none', delCol: del ? '#F0A090' : '#A8743F',
+        del: () => {
+          if (!del) { this.setState({ confirmDel: i }); return; }
+          if (pins.length === 1) { this.setState({ confirmDel: null }); return; }
+          this.setState({ pins: pins.filter((_, k) => k !== i), active: 0, confirmDel: null });
+        }
+      });
+    });
+    const mkSur = (n) => ({
+      n, name: C.NAMES[n - 1], basmala: n !== 1 && n !== 9, more: n !== 1,
+      ayat: (C.TEXT[n] || []).map((t, k) => {
+        const ref = n + ':' + (k + 1);
+        // oldest mark colors the outer square, the 2nd the angled square, the 3rd the circle
+        const L = pins.filter((p) => p.at === ref).sort((a, b) => (a.t || 0) - (b.t || 0)).map((p) => p.color), c1 = L[0], c2 = L[1] || c1, multi = L.length > 1, c3 = multi ? L[2] : c1;
+        const lit = s.pick === ref;
+        const place = () => { this._t = null; const el = this._el; this._el = null; if (el) { el.style.background = 'transparent'; el.style.transition = 'background 0.15s'; } if (navigator.vibrate) navigator.vibrate(25); this._placedAt = Date.now(); this.setState(Object.assign({ hold: null, pick: ref, menu: false }, this.popPos(el, pins.length + 1))); };
+        return { t, n: this.ind(k + 1),
+          bg: lit ? 'rgba(192,142,88,0.16)' : 'transparent', tr: '0.15s',
+          // 1 mark fills the star; 2-3 marks color only the borders: outer square, angled square, circle
+          f1: multi || !c1 ? 'none' : c1, f2: multi || !c1 ? 'none' : c2, f3: multi || !c1 ? '#000' : c3,
+          s1: c1 || '#6B4A2A', s2: c2 || '#6B4A2A', s3: c3 || '#6B4A2A', w: multi ? 1.5 : 1.2, w3: c3 && multi ? 1.4 : 0.8,
+          mcol: multi ? '#C08E58' : c1 ? '#F2E6D8' : '#C08E58',
+          down: (e) => { clearTimeout(this._t); if (this._el) { this._el.style.background = 'transparent'; } const el = e && e.currentTarget; this._el = el || null; if (el) { el.style.transition = 'background 0.5s'; el.style.background = 'rgba(192,142,88,0.16)'; } this._t = setTimeout(place, 500); },
+          up: () => { if (this._t) { clearTimeout(this._t); this._t = null; const el = this._el; this._el = null; if (el) { el.style.transition = 'background 0.15s'; el.style.background = 'transparent'; } } },
+          ctx: (e) => { if (e && e.preventDefault) e.preventDefault(); } };
+      })
+    });
+    const n = s.cur;
+    const surahs = [];
+    for (let k = n; k <= Math.min(114, n + s.upto - 1); k++) surahs.push(mkSur(k));
+    const onScroll = (e) => {
+      const el = e.currentTarget;
+      if (this.state.pick && Date.now() - (this._placedAt || 0) > 400) this.setState({ pick: null });
+      if (el.scrollTop + el.clientHeight > el.scrollHeight - 400 && n + s.upto - 1 < 114) this.setState({ upto: this.state.upto + 2 });
+      let vis = n;
+      el.querySelectorAll('[data-sn]').forEach((sec) => { if (sec.offsetTop - el.offsetTop <= el.scrollTop + 80) vis = +sec.getAttribute('data-sn'); });
+      if (vis !== this.state.vis) this.setState({ vis });
+    };
+    const jump = (k) => { setTimeout(() => { const el = document.querySelector('.scroll'); if (el) el.scrollTop = 0; }, 0); return { cur: k, vis: k, upto: 3 }; };
+    const q = this.norm(s.q.trim());
+    const groups = [];
+    for (let j = 1; j <= 30; j++) {
+      const first = C.JUZ_START[j - 1];
+      let next = 115; for (let k = j; k < 30; k++) { if (C.JUZ_START[k]) { next = C.JUZ_START[k]; break; } }
+      const items = [];
+      if (first) for (let n = first; n < next; n++) {
+        if (q && !this.norm(C.NAMES[n - 1]).includes(q)) continue;
+        const pg = n < 114 ? Math.max(1, C.PAGE[n] - C.PAGE[n - 1]) : 1;
+        items.push({ n, name: C.NAMES[n - 1], pages: 'صفحة ' + C.PAGE[n - 1] + ' · ' + this.pagesLabel(pg), dots: pins.filter((p) => p.at && +p.at.split(':')[0] === n).map((p) => ({ c: p.color })),
+          open: () => this.setState(Object.assign({ view: 'read', q: '' }, jump(n))) });
+      }
+      const note = first ? '' : 'تابع سورة ' + C.NAMES[next - 2];
+      if (items.length || (!q && !first)) groups.push({ juz: j, note, items });
+    }
+    return {
+      isRead: s.view === 'read', isList: s.view === 'list',
+      curTitle: 'سورة ' + C.NAMES[n - 1], visName: C.NAMES[(s.vis || n) - 1], curJuz: surahJuz(s.vis || n),
+      activeName: act.name, activeColor: act.color,
+      menu: s.menu, chevron: s.menu ? 'rotate(180deg)' : 'none',
+      editing: s.editing, notEditing: !s.editing,
+      toggleMenu: () => this.setState({ menu: !s.menu, editing: false, confirmDel: null, pick: null }),
+      toggleEdit: () => this.setState({ editing: !s.editing, confirmDel: null }),
+      addPin: () => this.setState({ pins: pins.concat([{ name: 'علامة ' + (pins.length + 1), color: C.COLORS[pins.length % C.COLORS.length], at: null, pct: '0%' }]) }),
+      closeAll: () => { if (Date.now() - (this._placedAt || 0) < 400) return; if (s.menu || s.pick) this.setState({ menu: false, editing: false, confirmDel: null, pick: null }); },
+      popX: s.popX, popTop: s.popTop, popBottom: s.popBottom, showErr: !!s.pick && s.errFor === s.pick, errAnim: (s.errN || 0) % 2 ? 'shakeA' : 'shakeB', popW: s.popW, tailX: s.tailX, tailY: s.tailY, tailBorder: s.tailBorder, popOrigin: s.popOrigin,
+      pins: pinVals, surahs, onScroll,
+      picking: !!s.pick, pickRef: s.pick ? C.NAMES[s.pick.split(':')[0] - 1] + ' ' + s.pick.split(':')[1] : '',
+      cancelPick: () => this.setState({ pick: null }),
+      addHere: () => {
+        if (pins.filter((q) => q.at === s.pick).length >= 3) { this.setState({ errN: (s.errN || 0) + 1, errFor: s.pick }); return; }
+        this.setState({ pins: pins.concat([{ name: 'علامة ' + (pins.length + 1), color: C.COLORS[pins.length % C.COLORS.length], at: s.pick, pct: '0%', t: Date.now() }]), active: pins.length, pick: null });
+      },
+      openList: () => this.setState({ view: 'list', menu: false, pick: null }),
+      backRead: () => this.setState({ view: 'read' }),
+      q: s.q, setQ: (e) => this.setState({ q: e.target.value }),
+      groups, noResults: q && !groups.length
+    };
+  }
+}
+</script>
+</body>
+</html>

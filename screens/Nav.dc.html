@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>شريط التنقل</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<div dir="rtl" style="width: 390px; height: 80px; box-sizing: border-box; background: #000; font-family: 'Changa', system-ui, sans-serif">
+<nav aria-label="التنقل" style="position: relative; background: #000; display: flex; align-items: flex-start; border-top: 1px solid #1A1008; padding: 6px 0 12px">
+      <span data-pill="" aria-hidden="true" style="position: absolute; top: 6px; right: {{ navPos }}; width: 38px; height: 38px; border-radius: 50%; background: #C08E58; pointer-events: none"></span>
+      <a onClick="{{ go0 }}" href="Home.dc.html" aria-label="الرئيسية" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 56px; text-decoration: none; position: relative; z-index: 1">
+        <span style="width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; color: {{ navFg0 }}; transition: color 0.12s ease"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"></path></svg></span>
+        <span style="font-size: 12px; line-height: 16px; color: {{ lab0 }}; font-weight: {{ lw0 }}; transition: color 0.12s">الرئيسية</span>
+      </a>
+      <a onClick="{{ go1 }}" href="Main.dc.html" aria-label="{{ adhkarLabel }}" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 56px; text-decoration: none; position: relative; z-index: 1">
+        <span style="width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; color: {{ navFg1 }}; transition: color 0.12s ease"><sc-if value="{{ isMorning }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"></path></svg></sc-if><sc-if value="{{ isEvening }}" hint-placeholder-val="{{ true }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.3 6.3 0 0 0 10.5 10.5z"></path></svg></sc-if></span>
+        <span style="font-size: 12px; line-height: 16px; color: {{ lab1 }}; font-weight: {{ lw1 }}; transition: color 0.12s">الأذكار</span>
+      </a>
+      <a onClick="{{ go2 }}" href="Quran.dc.html" aria-label="القرآن" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 56px; text-decoration: none; position: relative; z-index: 1">
+        <span style="width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; color: {{ navFg2 }}; transition: color 0.12s ease"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5z"></path><path d="M12 6.5v13"></path></svg></span>
+        <span style="font-size: 12px; line-height: 16px; color: {{ lab2 }}; font-weight: {{ lw2 }}; transition: color 0.12s">القرآن</span>
+      </a>
+      <a onClick="{{ go3 }}" href="Tasbih.dc.html" aria-label="السبحة" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 56px; text-decoration: none; position: relative; z-index: 1">
+        <span style="width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; color: {{ navFg3 }}; transition: color 0.12s ease"><svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12.08" cy="13.80" r="1.25"></circle><circle cx="15.56" cy="13.90" r="1.25"></circle><circle cx="18.55" cy="12.11" r="1.25"></circle><circle cx="20.10" cy="9.00" r="1.25"></circle><circle cx="19.73" cy="5.54" r="1.25"></circle><circle cx="17.56" cy="2.82" r="1.25"></circle><circle cx="14.26" cy="1.71" r="1.25"></circle><circle cx="10.88" cy="2.54" r="1.25"></circle><circle cx="8.49" cy="5.07" r="1.25"></circle><circle cx="7.83" cy="8.48" r="1.25"></circle><circle cx="9.11" cy="11.72" r="1.25"></circle><circle cx="9.14" cy="15.23" r="1.25"></circle><circle cx="7.74" cy="17.66" r="1.25"></circle><path d="M6.89 19.13 Q6.71 21.04 5.14 22.16 Q5.33 20.24 6.89 19.13 Z"></path></svg></span>
+        <span style="font-size: 12px; line-height: 16px; color: {{ lab3 }}; font-weight: {{ lw3 }}; transition: color 0.12s">السبحة</span>
+      </a>
+      <a onClick="{{ go4 }}" href="Settings.dc.html" aria-label="الإعدادات" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 56px; text-decoration: none; position: relative; z-index: 1">
+        <span style="width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; color: {{ navFg4 }}; transition: color 0.12s ease"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></span>
+        <span style="font-size: 12px; line-height: 16px; color: {{ lab4 }}; font-weight: {{ lw4 }}; transition: color 0.12s">الإعدادات</span>
+      </a>
+    </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;active&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;0&quot;,&quot;1&quot;,&quot;2&quot;,&quot;3&quot;,&quot;4&quot;],&quot;default&quot;:&quot;2&quot;},&quot;morning&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false},&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:80}}">
+class Component extends DCLogic {
+  renderVals() {
+    const nav = this.state.nav != null ? this.state.nav : Number(this.props.active || 0);
+    const go = (k) => (e) => {
+      if (this._pass) { this._pass = false; return; }
+      e.preventDefault();
+      if (k === nav || this.state.moving) return;
+      const el = e.currentTarget, pill = el.parentNode.querySelector('[data-pill]');
+      const at = (i) => 'calc(' + (i * 20 + 10) + '% - 19px)';
+      const leave = () => { this.setState({ moving: false }); this._pass = true; el.click(); };
+      // reduced motion, or no animation support: switch at once
+      if (!pill || !pill.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { this.setState({ nav: k }); leave(); return; }
+      this.setState({ nav: k, moving: true });
+      // shrink to a dot, drop below the labels, slide across, rise, grow back
+      const dot = 'translateY(42px) scale(0.22)';
+      const run = pill.animate([
+        { right: at(nav), transform: 'none', easing: 'cubic-bezier(0.4, 0, 0.6, 1)' },
+        { right: at(nav), transform: dot, offset: 0.28, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' },
+        { right: at(k), transform: dot, offset: 0.68, easing: 'cubic-bezier(0.34, 1.4, 0.64, 1)' },
+        { right: at(k), transform: 'none' }
+      ], { duration: 560, fill: 'forwards' });
+      run.onfinish = leave;
+    };
+    const v = { navPos: 'calc(' + (nav * 20 + 10) + '% - 19px)' };
+    for (let k = 0; k < 5; k++) {
+      v['go' + k] = go(k);
+      v['navFg' + k] = k === nav && !this.state.moving ? '#000' : '#C08E58';
+      v['lab' + k] = k === nav ? '#C08E58' : '#8E6334';
+      v['lw' + k] = k === nav ? 600 : 400;
+    }
+    const m = !!this.props.morning;
+    return { ...v, isMorning: m, isEvening: !m, adhkarLabel: m ? 'أذكار الصباح' : 'أذكار المساء' };
+  }
+}
+</script>
+</body>
+</html>

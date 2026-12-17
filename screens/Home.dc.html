@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>الرئيسية</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&amp;family=Mirza:wght@400;500&amp;family=Changa:wght@300;400;500;600&amp;family=Chakra+Petch:wght@300;400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+a{color:#C08E58}a:hover{color:#F0A55A}
+button{font:inherit}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; background: #000000; color: #C08E58; font-family: 'Changa', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
+
+  <div style="position: relative; width: 390px; height: 360px; flex-shrink: 0">
+    <div style="position: absolute; inset: 0"><dc-import name="Scene" scene="{{ sceneKey }}" hint-size="390px,360px"></dc-import></div>
+
+    <div style="position: absolute; inset: 0; padding: 14px 28px 0; display: flex; flex-direction: column; align-items: center; gap: 4px; mix-blend-mode: difference; pointer-events: none">
+      <span style="font-size: 22px; font-weight: 500; color: #FFFFFF">{{ sc.dayLine }}</span>
+      <span style="font-size: 17px; font-weight: 500; margin-top: 22px; color: #FFFFFF">{{ sc.next }} بعد</span>
+      <span dir="ltr" style="font-family: 'Chakra Petch', sans-serif; font-weight: 300; font-size: 56px; line-height: 1.05; letter-spacing: 2px; color: #FFFFFF">{{ sc.left }}</span>
+    </div>
+    <a href="Settings.dc.html" aria-label="الإعدادات" style="position: absolute; top: 10px; right: 12px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #FFFFFF; mix-blend-mode: difference; z-index: 2"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></a></div>
+
+  <div style="height: 1px; background: #3D2612; margin: 0 20px; flex-shrink: 0"></div>
+  <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 12px 12px 0; position: relative">
+    <sc-for list="{{ prayers }}" as="p" hint-placeholder-count="6">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0 0 8px; color: {{ p.fg }}; transition: color 0.2s">
+        <span style="width: 6px; height: 6px; border-radius: 50%; background: {{ p.bar }}; margin-bottom: 6px"></span>
+        <span style="font-size: 14px; font-weight: {{ p.fw }}; white-space: nowrap">{{ p.name }}</span>
+        <span dir="ltr" style="font-family: 'Chakra Petch', sans-serif; font-size: 16px; font-weight: {{ p.fw }}; white-space: nowrap">{{ p.time }}<span style="font-family: 'Changa', sans-serif; font-size: 10px; color: #8E6334; margin-left: 2px">{{ p.ap }}</span></span>
+        <span style="font-size: 11px; color: #8E6334; min-height: 15px; white-space: nowrap">{{ p.after }}<span dir="ltr" style="font-family: 'Chakra Petch', sans-serif">{{ p.left }}</span></span>
+      </div>
+    </sc-for>
+</div>
+
+  <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 10px 20px 92px; overflow-y: auto; scrollbar-width: none">
+    <div style="border: 1px solid #3D2612; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0">
+      <button onClick="{{ nextFact }}" aria-label="معلومة أخرى" style="text-align: right; background: none; border: none; padding: 0; display: flex; flex-direction: column; gap: 6px; color: #C08E58; cursor: pointer">
+        <span style="font-size: 13px; color: #A8743F">{{ factLabel }}</span>
+        <span style="font-size: 16px; line-height: 1.7">{{ fact.text }}</span>
+      </button>
+      <a href="{{ fact.url }}" target="_blank" rel="noopener" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-size: 12px; color: #A8743F; text-decoration: underline; text-underline-offset: 3px">{{ fact.src }}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"></path><path d="M20 4l-9 9"></path><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></a>
+    </div>
+    <sc-if value="{{ friday }}" hint-placeholder-val="{{ true }}">
+      <div style="border: 1px solid #3D2612; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 4px">
+          <span style="font-size: 17px; font-weight: 600">سنن الجمعة</span>
+          <span dir="ltr" style="font-family: 'Chakra Petch', sans-serif; font-size: 14px; color: #A8743F">{{ fridayDone }} / 5</span>
+        </div>
+        <sc-for list="{{ sunan }}" as="t" hint-placeholder-count="5">
+          <button onClick="{{ t.toggle }}" style="display: flex; align-items: center; gap: 10px; background: {{ t.bg }}; border: none; border-radius: 12px; padding: 6px 8px; min-height: 40px; cursor: pointer; color: {{ t.fg }}; text-align: right">
+            <span style="width: 18px; height: 18px; border-radius: 6px; border: 1.5px solid {{ t.box }}; background: {{ t.fill }}; flex-shrink: 0; display: flex; align-items: center; justify-content: center">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3.5" opacity="{{ t.tick }}" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+            </span>
+            <span style="flex: 1; font-size: 14px">{{ t.label }}</span>
+            <span style="font-size: 12px; color: #A8743F">{{ t.hint }}</span>
+          </button>
+        </sc-for>
+      </div>
+    </sc-if>
+
+
+  </div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 20"><dc-import name="Nav" active="0" hint-size="390px,80px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;clock&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;12&quot;,&quot;24&quot;],&quot;default&quot;:&quot;12&quot;},&quot;friday&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false},&quot;season&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;general&quot;,&quot;jumuah&quot;,&quot;ramadan&quot;,&quot;last10&quot;,&quot;eid&quot;],&quot;default&quot;:&quot;auto&quot;},&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:844}}">
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { scene: 'asr', done: { kahf: true, ghusl: true }, fact: Math.floor(Math.random() * 1000) }; }
+  // sample entries, each with its source; review the full list before launch
+  // sample entries, each with its source; review the full list before launch
+  static FACTS = {
+    general: [
+      { text: 'من قال «سبحان الله وبحمده» في يوم مئة مرة، حُطّت خطاياه وإن كانت مثل زبد البحر.', src: 'صحيح البخاري ٦٤٠٥', url: 'https://sunnah.com/bukhari:6405' },
+      { text: 'أحب الأعمال إلى الله أدومها وإن قلّ.', src: 'صحيح البخاري ٦٤٦٤', url: 'https://sunnah.com/bukhari:6464' },
+      { text: 'تبسّمك في وجه أخيك لك صدقة.', src: 'جامع الترمذي ١٩٥٦', url: 'https://sunnah.com/tirmidhi:1956' },
+      { text: 'كان النبي ﷺ إذا أوى إلى فراشه كل ليلة جمع كفّيه ثم نفث فيهما وقرأ الإخلاص والمعوّذتين، ثم مسح بهما ما استطاع من جسده.', src: 'صحيح البخاري ٥٠١٧', url: 'https://sunnah.com/bukhari:5017' },
+      { text: 'كلمتان خفيفتان على اللسان، ثقيلتان في الميزان، حبيبتان إلى الرحمن: سبحان الله العظيم، سبحان الله وبحمده.', src: 'صحيح البخاري ٦٤٠٦', url: 'https://sunnah.com/bukhari:6406' },
+      { text: 'من صلّى عليّ واحدةً صلّى الله عليه عشرًا.', src: 'صحيح مسلم ٤٠٨', url: 'https://sunnah.com/muslim:408' }
+    ],
+    jumuah: [
+      { text: 'خير يوم طلعت عليه الشمس يوم الجمعة؛ فيه خُلق آدم، وفيه أُدخل الجنة، وفيه أُخرج منها.', src: 'صحيح مسلم ٨٥٤', url: 'https://sunnah.com/muslim:854a' },
+      { text: 'في يوم الجمعة ساعة لا يوافقها عبد مسلم وهو قائم يصلي يسأل الله شيئًا إلا أعطاه إياه.', src: 'صحيح البخاري ٩٣٥', url: 'https://sunnah.com/bukhari:935' }
+    ],
+    ramadan: [
+      { text: 'من صام رمضان إيمانًا واحتسابًا غُفر له ما تقدّم من ذنبه.', src: 'صحيح البخاري ٣٨', url: 'https://sunnah.com/bukhari:38' },
+      { text: 'إذا دخل شهر رمضان فُتّحت أبواب السماء، وغُلّقت أبواب جهنم، وسُلسلت الشياطين.', src: 'صحيح البخاري ١٨٩٩', url: 'https://sunnah.com/bukhari:1899' }
+    ],
+    last10: [
+      { text: 'كان النبي ﷺ إذا دخل العشر شدّ مئزره، وأحيا ليله، وأيقظ أهله.', src: 'صحيح البخاري ٢٠٢٤', url: 'https://sunnah.com/bukhari:2024' },
+      { text: 'تحرّوا ليلة القدر في الوتر من العشر الأواخر من رمضان.', src: 'صحيح البخاري ٢٠١٧', url: 'https://sunnah.com/bukhari:2017' },
+      { text: 'من دعاء ليلة القدر: اللهم إنك عفوٌّ كريم تحب العفو فاعفُ عني.', src: 'جامع الترمذي ٣٥١٣', url: 'https://sunnah.com/tirmidhi:3513' }
+    ],
+    eid: [
+      { text: 'كان رسول الله ﷺ لا يغدو يوم الفطر حتى يأكل تمرات.', src: 'صحيح البخاري ٩٥٣', url: 'https://sunnah.com/bukhari:953' },
+      { text: 'كان النبي ﷺ إذا كان يوم عيد خالف الطريق.', src: 'صحيح البخاري ٩٨٦', url: 'https://sunnah.com/bukhari:986' }
+    ]
+  };
+  static FACT_LABEL = { general: 'هل تعلم؟', jumuah: 'في يوم الجمعة', ramadan: 'في رمضان', last10: 'في العشر الأواخر', eid: 'في العيد' };
+  // which pool today uses: Eid, then last ten nights, then Ramadan, then Friday (Hijri date from the Umm al-Qura calendar)
+  season(now) {
+    let m = 0, d = 0;
+    try { const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { month: 'numeric', day: 'numeric' }).formatToParts(now); m = +parts.find((x) => x.type === 'month').value; d = +parts.find((x) => x.type === 'day').value; } catch (e) {}
+    if ((m === 10 && d <= 3) || (m === 12 && d >= 10 && d <= 13)) return 'eid';
+    if (m === 9 && d >= 20) return 'last10';
+    if (m === 9) return 'ramadan';
+    if (now.getDay() === 5) return 'jumuah';
+    return 'general';
+  }
+  renderVals() {
+    const friday = this.props.friday ?? true;
+    const S = {
+      fajr:    { top: '#03040B', mid: '#0A1028', hor: '#2E1C14', sun: '#C08E58', sx: 195, sy: 300, sr: 0,  so: 0,    far: '#07080F', moon: true,  starO: 0.7, label: '#B98A57', next: 'الشروق', left: '01:12:40' },
+      shuruq:  { top: '#05070F', mid: '#141A2C', hor: '#4A2A12', sun: '#E8913A', sx: 120, sy: 262, sr: 20, so: 0.9,  far: '#0B0907', moon: false, starO: 0.15, label: '#C08E58', next: 'الظهر', left: '04:58:03' },
+      dhuhr:   { top: '#020A12', mid: '#08192A', hor: '#13263A', sun: '#F0A55A', sx: 320, sy: 100, sr: 18, so: 0.85, far: '#060B10', moon: false, starO: 0,   label: '#B98A57', next: 'العصر', left: '02:31:15' },
+      asr:     { top: '#06080E', mid: '#151620', hor: '#3A2614', sun: '#E8913A', sx: 335, sy: 205, sr: 18, so: 0.85, far: '#0B0907', moon: false, starO: 0,   label: '#C08E58', next: 'المغرب', left: '01:42:10' },
+      maghrib: { top: '#07040A', mid: '#26100C', hor: '#6A2A10', sun: '#E0702A', sx: 300, sy: 244, sr: 26, so: 0.95, far: '#120806', moon: false, starO: 0.25, label: '#D08A55', next: 'العشاء', left: '01:21:48' },
+      isha:    { top: '#000000', mid: '#02030A', hor: '#070912', sun: '#C08E58', sx: 195, sy: 400, sr: 0,  so: 0,    far: '#04050A', moon: true,  starO: 1,   label: '#A8743F', next: 'الفجر', left: '09:46:22' }
+    };
+    const P = [['fajr','الفجر','05:11'],['shuruq','الشروق','06:41'],['dhuhr','الظهر','11:53'],['asr','العصر','14:40'],['maghrib','المغرب','17:00'],['isha','العشاء','18:22']];
+    const now = new Date();
+    const at = (t, nextDay) => { const [h, m] = t.split(':').map(Number); const x = new Date(now); x.setHours(h, m, 0, 0); if (nextDay) x.setDate(x.getDate() + 1); return x; };
+    let key = 'isha'; P.forEach((p) => { if (at(p[2]) <= now) key = p[0]; });
+    const ni = P.findIndex((p) => at(p[2]) > now);
+    const nx = ni === -1 ? [P[0], at(P[0][2], true)] : [P[ni], at(P[ni][2])];
+    const sec = Math.max(0, Math.floor((nx[1] - now) / 1000)), two = (n) => String(n).padStart(2, '0');
+    clearTimeout(this._tick); this._tick = setTimeout(() => this.setState({ t: Date.now() }), 1000);
+    const days = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    const sc = Object.assign({}, S[key], { next: nx[0][1], left: two(Math.floor(sec / 3600)) + ':' + two(Math.floor(sec / 60) % 60) + ':' + two(sec % 60), dayLine: 'يوم ' + days[now.getDay()] });
+    const pts = [[30,40,1],[70,90,0.8],[110,30,1.2],[150,70,0.7],[200,25,1],[240,95,0.9],[260,45,0.7],[330,120,1],[360,40,1.2],[20,140,0.8],[90,170,0.6],[175,130,1],[220,160,0.7],[350,180,0.8],[130,110,0.6],[285,20,0.8],[50,200,0.7],[380,90,0.6]];
+    const stars = pts.map((p, i) => ({ x: p[0], y: p[1], r: p[2], o: (sc.starO * (0.4 + (i % 3) * 0.3)).toFixed(2) }));
+    const nav = this.state.nav || 0;
+    const navGo = (k) => (e) => { if (this._pass) { this._pass = false; return; } if (k === nav) { e.preventDefault(); return; } e.preventDefault(); const el = e.currentTarget; this.setState({ nav: k }); setTimeout(() => { this._pass = true; el.click(); }, 420); };
+    const navX = {}; for (let k = 0; k < 5; k++) { navX['go' + k] = navGo(k); navX['navFg' + k] = k === nav ? '#000' : '#C08E58'; }
+    navX.navPos = 'calc(' + (nav * 20 + 10) + '% - 21px)';
+    const h24 = this.props.clock === '24';
+    const fmt = (t) => { if (h24) return [t, '']; let [h, m] = t.split(':').map(Number); const ap = h < 12 ? 'ص' : 'م'; h = h % 12 || 12; return [h + ':' + String(m).padStart(2, '0'), ap]; };
+    const prayers = P.map((p) => { const on = p[0] === key, diff = at(p[2]) - now, [time, ap] = fmt(p[2]);
+      return { name: p[1], time, ap, left: diff > 0 ? (Math.floor(diff / 3600000) + ':' + two(Math.floor(diff / 60000) % 60)) : '', after: diff > 0 ? 'بعد ' : '', fg: on ? '#E9B27A' : diff > 0 ? '#A8743F' : '#6E5236', bar: on ? '#E9B27A' : 'transparent', fw: on ? 600 : 400, fs: on ? '20px' : '19px', ts: on ? '25px' : '22px', h: '56px',
+        bg: on ? '#140C05' : 'transparent', dot: on ? '#C08E58' : 'transparent' }; });
+    const L = [['kahf','قراءة سورة الكهف','110 آيات'],['salawat','الإكثار من الصلاة على النبي ﷺ','عدّاد'],['ghusl','الغسل والطيب والسواك',''],['early','التبكير إلى صلاة الجمعة',''],['dua','الدعاء في آخر ساعة بعد العصر','تنبيه']];
+    const d = this.state.done;
+    const sunan = L.map((l) => ({ label: l[1], hint: l[2], bg: d[l[0]] ? '#0F0904' : 'transparent', fg: d[l[0]] ? '#8E6334' : '#C08E58', box: d[l[0]] ? '#C08E58' : '#5A3A1C', fill: d[l[0]] ? '#C08E58' : 'transparent', tick: d[l[0]] ? 1 : 0, toggle: () => this.setState({ done: Object.assign({}, d, { [l[0]]: !d[l[0]] }) }) }));
+    const morning = ['fajr', 'shuruq', 'dhuhr'].includes(key);
+    const season = this.props.season && this.props.season !== 'auto' ? this.props.season : this.season(now);
+    return { ...navX, sc, sceneKey: key, prayers, factLabel: Component.FACT_LABEL[season], fact: Component.FACTS[season][this.state.fact % Component.FACTS[season].length], nextFact: () => this.setState({ fact: this.state.fact + 1 }), friday, sunan, fridayDone: L.filter((l) => d[l[0]]).length, isMorningSet: morning, isEveningSet: !morning, adhkarLabel: morning ? 'أذكار الصباح' : 'أذكار المساء' };
+  }
+}
+</script>
+</body>
+</html>

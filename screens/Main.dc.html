@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>أذكار الصباح والمساء</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&amp;family=Mirza:wght@400;500&amp;family=Changa:wght@300;400;500;600&amp;family=Chakra+Petch:wght@300;400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+a{color:#D9772B}a:hover{color:#F0A55A}
+button{font:inherit}
+@keyframes slideA{from{transform:translateX(-48px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slideB{from{transform:translateX(-48px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; background: #000000; color: {{accent}}; font-family: 'Changa', system-ui, sans-serif; display: flex; flex-direction: column; padding: 52px 20px 104px; position: relative">
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <h1 style="margin: 0; font-size: 26px; font-weight: 600">{{ setTitle }}</h1>
+    <span dir="ltr" style="font-family: 'Chakra Petch', sans-serif; font-size: 14px; color: #A8743F; letter-spacing: 1px">{{ position }}</span>
+  </div>
+
+  <div style="height: 2px; background: #1A150D; border-radius: 2px; margin-top: 20px; overflow: hidden">
+    <div style="height: 2px; width: {{ setPct }}; background: {{accent}}; opacity: 0.6"></div>
+  </div>
+
+  <sc-if value="{{ notDone }}" hint-placeholder-val="{{ true }}">
+    <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: auto; padding: 20px 0">
+      <div style="margin: auto 0; display: flex; flex-direction: column; align-items: center; gap: 16px; animation: {{ anim }}">
+        <sc-if value="{{ item.tag }}" hint-placeholder-val="{{ false }}">
+          <span dir="rtl" style="font-size: 12px; color: #A8743F; border: 1px solid #3D2612; border-radius: 999px; padding: 4px 12px">{{ item.tag }}</span>
+        </sc-if>
+        <p dir="rtl" style="margin: 0; font-family: {{ item.font }}; font-size: {{ item.size }}; line-height: {{ item.lh }}; text-align: center">{{ item.ar }}</p>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 14px">
+      <button onClick="{{ tap }}" aria-label="عدّ" style="position: relative; width: 224px; height: 224px; border-radius: 50%; background: #070604; border: none; padding: 0; cursor: pointer; color: {{accent}}">
+        <svg width="224" height="224" viewBox="0 0 224 224" aria-hidden="true" style="position: absolute; inset: 0; transform: rotate(-90deg)">
+          <circle cx="112" cy="112" r="100" fill="none" stroke="#24170B" stroke-width="6"></circle>
+          <circle cx="112" cy="112" r="100" fill="none" stroke="{{accent}}" stroke-width="6" stroke-linecap="round" stroke-dasharray="628.32" stroke-dashoffset="{{ offset }}" style="transition: stroke-dashoffset 0.2s ease"></circle>
+        </svg>
+        <span style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px">
+          <span dir="ltr" style="font-family: 'Chakra Petch', sans-serif; font-size: 60px; font-weight: 300; line-height: 1">{{ count }}</span>
+          <span style="font-size: 14px; color: #A8743F">من <span dir="ltr" style="font-family: 'Chakra Petch', sans-serif">{{ item.target }}</span></span>
+        </span>
+      </button>
+      <p style="margin: 0; padding: 8px 12px; font-size: 14px; color: #A8743F; text-align: center; max-width: 330px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ nextLabel }} <span style="font-size: 17px; font-weight: 500; color: #C08E58">{{ nextText }}</span></p>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+    <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M7.5 12.5l3 3 6-6.5"></path></svg>
+      <p dir="rtl" style="margin: 0; font-size: 40px; font-weight: 500">تمّ بحمد الله</p>
+      <p style="margin: 0; font-size: 14px; color: #A8743F">أتممت {{ title }}</p>
+      <button onClick="{{ restart }}" style="margin-top: 12px; background: none; border: 1px solid #3D2612; border-radius: 999px; padding: 12px 22px; color: {{accent}}; cursor: pointer; min-height: 44px">ابدأ من جديد</button>
+    </div>
+  </sc-if>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 20"><dc-import name="Nav" active="1" morning="{{ isMorning }}" hint-size="390px,76px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#C08E58","options":["#C08E58","#D9772B","#E0862E","#E89B45"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { i: 0, count: 0, morning: true, done: false }; }
+  sets() {
+    return {
+      morning: [
+        { ar: 'أَصْبَحْنَا وَأَصْبَحَ المُلْكُ لِلَّهِ، وَالحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ المُلْكُ وَلَهُ الحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ', en: 'We have entered the morning and the dominion belongs to Allah. Praise be to Allah; none has the right to be worshipped but Allah alone…', target: 1 },
+        { quran: true, tag: 'آية الكرسي · البقرة ٢٥٥', ar: 'ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلۡحَيُّ ٱلۡقَيُّومُۚ لَا تَأۡخُذُهُۥ سِنَةٞ وَلَا نَوۡمٞۚ لَّهُۥ مَا فِي ٱلسَّمَٰوَٰتِ وَمَا فِي ٱلۡأَرۡضِۗ مَن ذَا ٱلَّذِي يَشۡفَعُ عِندَهُۥٓ إِلَّا بِإِذۡنِهِۦۚ يَعۡلَمُ مَا بَيۡنَ أَيۡدِيهِمۡ وَمَا خَلۡفَهُمۡۖ وَلَا يُحِيطُونَ بِشَيۡءٖ مِّنۡ عِلۡمِهِۦٓ إِلَّا بِمَا شَآءَۚ وَسِعَ كُرۡسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضَۖ وَلَا يَـُٔودُهُۥ حِفۡظُهُمَاۚ وَهُوَ ٱلۡعَلِيُّ ٱلۡعَظِيمُ', en: 'Ayat al-Kursi: Allah, there is no god but Him, the Ever-Living, the Sustainer of all…', target: 1 },
+        { ar: 'بِسْمِ اللهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ العَلِيمُ', en: 'In the name of Allah, with whose name nothing on earth or in heaven can cause harm, and He is the All-Hearing, the All-Knowing.', target: 3 },
+        { ar: 'رَضِيتُ بِاللهِ رَبًّا، وَبِالإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا', en: 'I am pleased with Allah as my Lord, Islam as my religion, and Muhammad ﷺ as my Prophet.', target: 3 },
+        { ar: 'سُبْحَانَ اللهِ وَبِحَمْدِهِ', en: 'Glory be to Allah and praise be to Him.', target: 100 }
+      ],
+      evening: [
+        { ar: 'أَمْسَيْنَا وَأَمْسَى المُلْكُ لِلَّهِ، وَالحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ المُلْكُ وَلَهُ الحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ', en: 'We have entered the evening and the dominion belongs to Allah. Praise be to Allah; none has the right to be worshipped but Allah alone…', target: 1 },
+        { quran: true, tag: 'آية الكرسي · البقرة ٢٥٥', ar: 'ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلۡحَيُّ ٱلۡقَيُّومُۚ لَا تَأۡخُذُهُۥ سِنَةٞ وَلَا نَوۡمٞۚ لَّهُۥ مَا فِي ٱلسَّمَٰوَٰتِ وَمَا فِي ٱلۡأَرۡضِۗ مَن ذَا ٱلَّذِي يَشۡفَعُ عِندَهُۥٓ إِلَّا بِإِذۡنِهِۦۚ يَعۡلَمُ مَا بَيۡنَ أَيۡدِيهِمۡ وَمَا خَلۡفَهُمۡۖ وَلَا يُحِيطُونَ بِشَيۡءٖ مِّنۡ عِلۡمِهِۦٓ إِلَّا بِمَا شَآءَۚ وَسِعَ كُرۡسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضَۖ وَلَا يَـُٔودُهُۥ حِفۡظُهُمَاۚ وَهُوَ ٱلۡعَلِيُّ ٱلۡعَظِيمُ', en: 'Ayat al-Kursi: Allah, there is no god but Him, the Ever-Living, the Sustainer of all…', target: 1 },
+        { ar: 'أَعُوذُ بِكَلِمَاتِ اللهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ', en: 'I seek refuge in the perfect words of Allah from the evil of what He has created.', target: 3 },
+        { ar: 'بِسْمِ اللهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ العَلِيمُ', en: 'In the name of Allah, with whose name nothing on earth or in heaven can cause harm, and He is the All-Hearing, the All-Knowing.', target: 3 },
+        { ar: 'سُبْحَانَ اللهِ وَبِحَمْدِهِ', en: 'Glory be to Allah and praise be to Him.', target: 100 }
+      ]
+    };
+  }
+  renderVals() {
+    const s = this.state;
+    const list = this.sets()[s.morning ? 'morning' : 'evening'];
+    const raw = list[s.i];
+    const nx = list[s.i + 1];
+    const nextLabel = nx ? 'التالي:' : 'هذا آخر الأذكار';
+    const N = { morning: ['أصبحنا وأصبح الملك لله', 'آية الكرسي', 'بسم الله الذي لا يضر مع اسمه شيء', 'رضيت بالله ربًا', 'سبحان الله وبحمده'],
+                evening: ['أمسينا وأمسى الملك لله', 'آية الكرسي', 'أعوذ بكلمات الله التامات', 'بسم الله الذي لا يضر مع اسمه شيء', 'سبحان الله وبحمده'] };
+    const nextText = nx ? N[s.morning ? 'morning' : 'evening'][s.i + 1] : '';
+    const item = Object.assign({ tag: '' }, raw, { font: "'Amiri Quran', 'Mirza', serif", size: raw.quran ? '22px' : '25px', lh: raw.quran ? '2.3' : '2.2' });
+    const C = 628.32;
+    const doneCount = s.done ? list.length : s.i;
+    return {
+      nextLabel, nextText, anim: (s.i % 2 ? 'slideA' : 'slideB') + ' 0.38s cubic-bezier(.2,.8,.2,1)',
+      accent: this.props.accent ?? '#C08E58',
+      isMorning: s.morning, isEvening: !s.morning, setTitle: s.morning ? 'أذكار الصباح' : 'أذكار المساء',
+      title: s.morning ? 'أذكار الصباح' : 'أذكار المساء',
+      setName: s.morning ? 'morning' : 'evening',
+      position: (s.done ? list.length : s.i + 1) + ' / ' + list.length,
+      setPct: Math.round(doneCount / list.length * 100) + '%',
+      item, count: s.count,
+      offset: (C * (1 - s.count / item.target)).toFixed(2),
+      done: s.done, notDone: !s.done,
+      tap: () => {
+        const c = s.count + 1;
+        if (navigator.vibrate) navigator.vibrate(15);
+        if (c < item.target) return this.setState({ count: c });
+        this.setState({ count: c });
+        setTimeout(() => {
+          if (s.i + 1 < list.length) this.setState({ i: s.i + 1, count: 0 });
+          else this.setState({ done: true });
+        }, 350);
+      },
+      toggleTime: () => this.setState({ morning: !s.morning, i: 0, count: 0, done: false }),
+      restart: () => this.setState({ i: 0, count: 0, done: false })
+    };
+  }
+}
+</script>
+</body>
+</html>
