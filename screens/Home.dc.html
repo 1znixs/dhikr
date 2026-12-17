@@ -34,8 +34,8 @@ button{font:inherit}
       <div style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0 0 8px; color: {{ p.fg }}; transition: color 0.2s">
         <span style="width: 6px; height: 6px; border-radius: 50%; background: {{ p.bar }}; margin-bottom: 6px"></span>
         <span style="font-size: 14px; font-weight: {{ p.fw }}; white-space: nowrap">{{ p.name }}</span>
-        <span dir="ltr" style="font-family: 'Chakra Petch', sans-serif; font-size: 16px; font-weight: {{ p.fw }}; white-space: nowrap">{{ p.time }}<span style="font-family: 'Changa', sans-serif; font-size: 10px; color: #8E6334; margin-left: 2px">{{ p.ap }}</span></span>
-        <span style="font-size: 11px; color: #8E6334; min-height: 15px; white-space: nowrap">{{ p.after }}<span dir="ltr" style="font-family: 'Chakra Petch', sans-serif">{{ p.left }}</span></span>
+        <span dir="ltr" style="font-family: 'Chakra Petch', sans-serif; font-size: 16px; font-weight: {{ p.fw }}; white-space: nowrap">{{ p.time }}<span style="font-family: 'Changa', sans-serif; font-size: 10px; color: #A8743F; margin-left: 2px">{{ p.ap }}</span></span>
+        <span style="font-size: 11px; color: #A8743F; min-height: 15px; white-space: nowrap">{{ p.after }}<span dir="ltr" style="font-family: 'Chakra Petch', sans-serif">{{ p.left }}</span></span>
       </div>
     </sc-for>
 </div>
@@ -73,34 +73,33 @@ button{font:inherit}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;clock&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;12&quot;,&quot;24&quot;],&quot;default&quot;:&quot;12&quot;},&quot;friday&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false},&quot;season&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;general&quot;,&quot;jumuah&quot;,&quot;ramadan&quot;,&quot;last10&quot;,&quot;eid&quot;],&quot;default&quot;:&quot;auto&quot;},&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:844}}">
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { scene: 'asr', done: { kahf: true, ghusl: true }, fact: Math.floor(Math.random() * 1000) }; }
-  // sample entries, each with its source; review the full list before launch
+  constructor(props) { super(props); this.state = { scene: 'asr', done: {}, fact: Math.floor(Math.random() * 1000) }; }
   // sample entries, each with its source; review the full list before launch
   static FACTS = {
     general: [
-      { text: 'من قال «سبحان الله وبحمده» في يوم مئة مرة، حُطّت خطاياه وإن كانت مثل زبد البحر.', src: 'صحيح البخاري ٦٤٠٥', url: 'https://sunnah.com/bukhari:6405' },
-      { text: 'أحب الأعمال إلى الله أدومها وإن قلّ.', src: 'صحيح البخاري ٦٤٦٤', url: 'https://sunnah.com/bukhari:6464' },
-      { text: 'تبسّمك في وجه أخيك لك صدقة.', src: 'جامع الترمذي ١٩٥٦', url: 'https://sunnah.com/tirmidhi:1956' },
-      { text: 'كان النبي ﷺ إذا أوى إلى فراشه كل ليلة جمع كفّيه ثم نفث فيهما وقرأ الإخلاص والمعوّذتين، ثم مسح بهما ما استطاع من جسده.', src: 'صحيح البخاري ٥٠١٧', url: 'https://sunnah.com/bukhari:5017' },
-      { text: 'كلمتان خفيفتان على اللسان، ثقيلتان في الميزان، حبيبتان إلى الرحمن: سبحان الله العظيم، سبحان الله وبحمده.', src: 'صحيح البخاري ٦٤٠٦', url: 'https://sunnah.com/bukhari:6406' },
-      { text: 'من صلّى عليّ واحدةً صلّى الله عليه عشرًا.', src: 'صحيح مسلم ٤٠٨', url: 'https://sunnah.com/muslim:408' }
+      { text: 'من قال «سبحان الله وبحمده» في يوم مئة مرة، حُطّت خطاياه وإن كانت مثل زبد البحر.', src: 'صحيح البخاري 6405', url: 'https://sunnah.com/bukhari:6405' },
+      { text: 'أحب الأعمال إلى الله أدومها وإن قلّ.', src: 'صحيح البخاري 6464', url: 'https://sunnah.com/bukhari:6464' },
+      { text: 'تبسّمك في وجه أخيك لك صدقة.', src: 'جامع الترمذي 1956', url: 'https://sunnah.com/tirmidhi:1956' },
+      { text: 'كان النبي ﷺ إذا أوى إلى فراشه كل ليلة جمع كفّيه ثم نفث فيهما وقرأ الإخلاص والمعوّذتين، ثم مسح بهما ما استطاع من جسده.', src: 'صحيح البخاري 5017', url: 'https://sunnah.com/bukhari:5017' },
+      { text: 'كلمتان خفيفتان على اللسان، ثقيلتان في الميزان، حبيبتان إلى الرحمن: سبحان الله العظيم، سبحان الله وبحمده.', src: 'صحيح البخاري 6406', url: 'https://sunnah.com/bukhari:6406' },
+      { text: 'من صلّى عليّ واحدةً صلّى الله عليه عشرًا.', src: 'صحيح مسلم 408', url: 'https://sunnah.com/muslim:408' }
     ],
     jumuah: [
-      { text: 'خير يوم طلعت عليه الشمس يوم الجمعة؛ فيه خُلق آدم، وفيه أُدخل الجنة، وفيه أُخرج منها.', src: 'صحيح مسلم ٨٥٤', url: 'https://sunnah.com/muslim:854a' },
-      { text: 'في يوم الجمعة ساعة لا يوافقها عبد مسلم وهو قائم يصلي يسأل الله شيئًا إلا أعطاه إياه.', src: 'صحيح البخاري ٩٣٥', url: 'https://sunnah.com/bukhari:935' }
+      { text: 'خير يوم طلعت عليه الشمس يوم الجمعة؛ فيه خُلق آدم، وفيه أُدخل الجنة، وفيه أُخرج منها.', src: 'صحيح مسلم 854', url: 'https://sunnah.com/muslim:854a' },
+      { text: 'في يوم الجمعة ساعة لا يوافقها عبد مسلم وهو قائم يصلي يسأل الله شيئًا إلا أعطاه إياه.', src: 'صحيح البخاري 935', url: 'https://sunnah.com/bukhari:935' }
     ],
     ramadan: [
-      { text: 'من صام رمضان إيمانًا واحتسابًا غُفر له ما تقدّم من ذنبه.', src: 'صحيح البخاري ٣٨', url: 'https://sunnah.com/bukhari:38' },
-      { text: 'إذا دخل شهر رمضان فُتّحت أبواب السماء، وغُلّقت أبواب جهنم، وسُلسلت الشياطين.', src: 'صحيح البخاري ١٨٩٩', url: 'https://sunnah.com/bukhari:1899' }
+      { text: 'من صام رمضان إيمانًا واحتسابًا غُفر له ما تقدّم من ذنبه.', src: 'صحيح البخاري 38', url: 'https://sunnah.com/bukhari:38' },
+      { text: 'إذا دخل شهر رمضان فُتّحت أبواب السماء، وغُلّقت أبواب جهنم، وسُلسلت الشياطين.', src: 'صحيح البخاري 1899', url: 'https://sunnah.com/bukhari:1899' }
     ],
     last10: [
-      { text: 'كان النبي ﷺ إذا دخل العشر شدّ مئزره، وأحيا ليله، وأيقظ أهله.', src: 'صحيح البخاري ٢٠٢٤', url: 'https://sunnah.com/bukhari:2024' },
-      { text: 'تحرّوا ليلة القدر في الوتر من العشر الأواخر من رمضان.', src: 'صحيح البخاري ٢٠١٧', url: 'https://sunnah.com/bukhari:2017' },
-      { text: 'من دعاء ليلة القدر: اللهم إنك عفوٌّ كريم تحب العفو فاعفُ عني.', src: 'جامع الترمذي ٣٥١٣', url: 'https://sunnah.com/tirmidhi:3513' }
+      { text: 'كان النبي ﷺ إذا دخل العشر شدّ مئزره، وأحيا ليله، وأيقظ أهله.', src: 'صحيح البخاري 2024', url: 'https://sunnah.com/bukhari:2024' },
+      { text: 'تحرّوا ليلة القدر في الوتر من العشر الأواخر من رمضان.', src: 'صحيح البخاري 2017', url: 'https://sunnah.com/bukhari:2017' },
+      { text: 'من دعاء ليلة القدر: اللهم إنك عفوٌّ كريم تحب العفو فاعفُ عني.', src: 'جامع الترمذي 3513', url: 'https://sunnah.com/tirmidhi:3513' }
     ],
     eid: [
-      { text: 'كان رسول الله ﷺ لا يغدو يوم الفطر حتى يأكل تمرات.', src: 'صحيح البخاري ٩٥٣', url: 'https://sunnah.com/bukhari:953' },
-      { text: 'كان النبي ﷺ إذا كان يوم عيد خالف الطريق.', src: 'صحيح البخاري ٩٨٦', url: 'https://sunnah.com/bukhari:986' }
+      { text: 'كان رسول الله ﷺ لا يغدو يوم الفطر حتى يأكل تمرات.', src: 'صحيح البخاري 953', url: 'https://sunnah.com/bukhari:953' },
+      { text: 'كان النبي ﷺ إذا كان يوم عيد خالف الطريق.', src: 'صحيح البخاري 986', url: 'https://sunnah.com/bukhari:986' }
     ]
   };
   static FACT_LABEL = { general: 'هل تعلم؟', jumuah: 'في يوم الجمعة', ramadan: 'في رمضان', last10: 'في العشر الأواخر', eid: 'في العيد' };
@@ -143,7 +142,7 @@ class Component extends DCLogic {
     const h24 = this.props.clock === '24';
     const fmt = (t) => { if (h24) return [t, '']; let [h, m] = t.split(':').map(Number); const ap = h < 12 ? 'ص' : 'م'; h = h % 12 || 12; return [h + ':' + String(m).padStart(2, '0'), ap]; };
     const prayers = P.map((p) => { const on = p[0] === key, diff = at(p[2]) - now, [time, ap] = fmt(p[2]);
-      return { name: p[1], time, ap, left: diff > 0 ? (Math.floor(diff / 3600000) + ':' + two(Math.floor(diff / 60000) % 60)) : '', after: diff > 0 ? 'بعد ' : '', fg: on ? '#E9B27A' : diff > 0 ? '#A8743F' : '#6E5236', bar: on ? '#E9B27A' : 'transparent', fw: on ? 600 : 400, fs: on ? '20px' : '19px', ts: on ? '25px' : '22px', h: '56px',
+      return { name: p[1], time, ap, left: diff > 0 ? (Math.floor(diff / 3600000) + ':' + two(Math.floor(diff / 60000) % 60)) : '', after: diff > 0 ? 'بعد ' : '', fg: on ? '#E9B27A' : diff > 0 ? '#A8743F' : '#8E6334', bar: on ? '#E9B27A' : 'transparent', fw: on ? 600 : 400, fs: on ? '20px' : '19px', ts: on ? '25px' : '22px', h: '56px',
         bg: on ? '#140C05' : 'transparent', dot: on ? '#C08E58' : 'transparent' }; });
     const L = [['kahf','قراءة سورة الكهف','110 آيات'],['salawat','الإكثار من الصلاة على النبي ﷺ','عدّاد'],['ghusl','الغسل والطيب والسواك',''],['early','التبكير إلى صلاة الجمعة',''],['dua','الدعاء في آخر ساعة بعد العصر','تنبيه']];
     const d = this.state.done;

@@ -15,7 +15,7 @@ body{margin:0;background:#000}
 a{color:#C08E58}a:hover{color:#F0A55A}
 button{font:inherit}
 input{font:inherit}
-input::placeholder{color:#6B4A2A}
+input::placeholder{color:#8E6334}
 input[type=number]{-moz-appearance:textfield}
 input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 @keyframes rise{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
@@ -25,7 +25,7 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 <div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; background: #000000; color: #C08E58; font-family: 'Changa', system-ui, sans-serif; display: flex; flex-direction: column; padding: 52px 20px 80px; position: relative; overflow: hidden">
 
   <sc-if value="{{ isList }}" hint-placeholder-val="{{ true }}">
-    <div style="display: flex; align-items: center; gap: 12px; margin: 0 6px 10px">
+    <div style="display: flex; align-items: center; gap: 12px; margin: 0 0 10px">
       <h1 style="margin: 0; font-size: 26px; font-weight: 600; color: #C08E58">السبحة</h1>
       <sc-if value="{{ notEditing }}" hint-placeholder-val="{{ true }}">
         <button onClick="{{ toggleEdit }}" aria-label="تعديل السبحة" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #3D2612; background: #0B0704; color: #C08E58; cursor: pointer; display: flex; align-items: center; justify-content: center">
@@ -125,6 +125,12 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
       </button>
     </div>
   </sc-if>
+  <sc-if value="{{ hasUndo }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: absolute; left: 20px; right: 20px; bottom: 92px; z-index: 22; display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #0B0704; border: 1px solid #3D2612; border-radius: 16px; padding: 2px 6px 2px 16px; animation: rise 0.2s ease-out">
+      <span style="font-size: 14px; color: #C08E58">{{ undoText }}</span>
+      <button onClick="{{ undo }}" style="background: none; border: none; color: #E9B27A; font-size: 14px; font-weight: 600; min-height: 44px; padding: 0 12px; cursor: pointer">تراجع</button>
+    </div>
+  </sc-if>
   <div style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 20"><dc-import name="Nav" active="3" hint-size="390px,80px"></dc-import></div>
 </div>
 </x-dc>
@@ -147,12 +153,15 @@ class Component extends DCLogic {
   ];
   constructor(props) {
     super(props);
-    this.state = { list: Component.DEF.map((x) => Object.assign({}, x)), open: null, editing: false, adding: false, draft: { ar: '', t: 33 }, counts: { subhan: 33, hamd: 21, bihamdih: 40 } };
+    this.state = { list: Component.DEF.map((x) => Object.assign({}, x)), open: null, editing: false, adding: false, draft: { ar: '', t: 33 }, counts: {}, undo: null };
   }
   renderVals() {
     const C = Component, s = this.state, c = s.counts, ed = s.editing, list = s.list;
     const setList = (fn) => this.setState({ list: list.map(fn) });
-    const step = (v, d) => Math.max(1, v + d * (v >= 100 ? 10 : 1));
+    // steps of 1 up to 100, then whole tens (100, 110, 120…) in both directions
+    const step = (v, d) => { v = Number(v) || 0; return Math.max(1, d > 0 ? (v < 100 ? v + 1 : Math.floor(v / 10) * 10 + 10) : (v <= 100 ? v - 1 : Math.ceil(v / 10) * 10 - 10)); };
+    // delete and restore can be undone for a few seconds
+    const withUndo = (patch, text) => { clearTimeout(this._undoT); this._undoT = setTimeout(() => this.setState({ undo: null }), 5000); this.setState(Object.assign({ undo: { list, text } }, patch)); };
     const items = list.map((x) => {
       const n = c[x.id] || 0, frac = Math.min(n / x.t, 1);
       return { id: x.id, ar: x.ar, target: x.t, count: n,
@@ -160,7 +169,7 @@ class Component extends DCLogic {
         rowClick: () => { if (!ed) this.setState({ open: x.id }); },
         minus: (e) => { e.stopPropagation(); setList((y) => y.id === x.id ? Object.assign({}, y, { t: step(y.t, -1) }) : y); },
         plus: (e) => { e.stopPropagation(); setList((y) => y.id === x.id ? Object.assign({}, y, { t: step(y.t, 1) }) : y); },
-        del: (e) => { e.stopPropagation(); this.setState({ list: list.filter((y) => y.id !== x.id) }); } };
+        del: (e) => { e.stopPropagation(); withUndo({ list: list.filter((y) => y.id !== x.id) }, 'حُذف الذكر'); } };
     });
     const cur = items.find((x) => x.id === s.open) || null;
     const d = s.draft;
@@ -169,26 +178,29 @@ class Component extends DCLogic {
       return { ar: g.ar, bd: on ? '#C08E58' : '#3D2612', bg: on ? '#C08E58' : 'transparent', fg: on ? '#000' : '#C08E58',
         pick: () => this.setState({ draft: { ar: g.ar, t: g.t } }) };
     });
-    const ok = d.ar.trim().length > 0 && d.t >= 1;
+    const ok = d.ar.trim().length > 0 && Number(d.t) >= 1;
     return {
       items, cur: cur || { ar: '', target: 1, count: 0, bigOff: 628.32 },
       isList: !cur, isCount: !!cur, editing: ed, notEditing: !ed, adding: s.adding,
       toggleEdit: () => this.setState({ editing: !ed, adding: false }),
-      resetAll: () => this.setState({ list: C.DEF.map((x) => Object.assign({}, x)) }),
+      resetAll: () => withUndo({ list: C.DEF.map((x) => Object.assign({}, x)) }, 'استُعيدت القائمة الافتراضية'),
+      hasUndo: !!s.undo, undoText: s.undo ? s.undo.text : '',
+      undo: () => { clearTimeout(this._undoT); if (s.undo) this.setState({ list: s.undo.list, undo: null }); },
       openAdd: () => this.setState({ adding: true, draft: { ar: '', t: 33 } }),
       closeAdd: () => this.setState({ adding: false }),
       suggest, draftAr: d.ar, draftT: d.t,
       setAr: (e) => this.setState({ draft: { ar: e.target.value, t: d.t } }),
-      setT: (e) => { const v = parseInt(e.target.value, 10); this.setState({ draft: { ar: d.ar, t: isNaN(v) ? 1 : Math.min(9999, Math.max(1, v)) } }); },
+      // the box may be empty while typing; "إضافة" stays disabled until there's a number
+      setT: (e) => { const v = parseInt(e.target.value, 10); this.setState({ draft: { ar: d.ar, t: isNaN(v) ? '' : Math.min(9999, Math.max(1, v)) } }); },
       draftMinus: () => this.setState({ draft: { ar: d.ar, t: step(d.t, -1) } }),
       draftPlus: () => this.setState({ draft: { ar: d.ar, t: step(d.t, 1) } }),
       addBg: ok ? '#C08E58' : '#24170B', addFg: ok ? '#000' : '#6B4A2A',
-      add: () => { if (!ok) return; this.setState({ list: list.concat([{ id: 'c' + Date.now(), ar: d.ar.trim(), t: d.t }]), adding: false }); },
+      add: () => { if (!ok) return; this.setState({ list: list.concat([{ id: 'c' + Date.now(), ar: d.ar.trim(), t: Number(d.t) }]), adding: false }); },
       back: () => this.setState({ open: null }),
       tap: () => {
         const x = list.find((y) => y.id === s.open); if (!x) return;
         const n = (c[x.id] || 0) + 1;
-        if (navigator.vibrate) navigator.vibrate(n === x.t ? [40, 60, 40] : 15);
+        this.vibrate(n === x.t ? [40, 60, 40] : 15);
         this.setState({ counts: Object.assign({}, c, { [x.id]: n > x.t ? 1 : n }) });
       },
       reset: () => this.setState({ counts: Object.assign({}, c, { [s.open]: 0 }) })

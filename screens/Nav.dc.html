@@ -61,7 +61,7 @@ class Component extends DCLogic {
     for (let k = 0; k < 5; k++) {
       v['go' + k] = go(k);
       v['navFg' + k] = k === nav && !this.state.moving ? '#000' : '#C08E58';
-      v['lab' + k] = k === nav ? '#C08E58' : '#8E6334';
+      v['lab' + k] = k === nav ? '#C08E58' : '#A8743F';
       v['lw' + k] = k === nav ? 600 : 400;
     }
     const m = !!this.props.morning;

@@ -5,7 +5,18 @@
 const SCREENS = ['Home', 'Main', 'Quran', 'Tasbih', 'Settings'];
 const PARTS = ['Nav', 'Scene'];
 const defs = {};          // name -> { root, Component }
-const store = (k, v) => v === undefined ? JSON.parse(localStorage.getItem('dc:' + k) || 'null') : localStorage.setItem('dc:' + k, JSON.stringify(v));
+// a corrupted or unreadable entry is dropped instead of breaking every launch
+function store(k, v) {
+  try {
+    if (v !== undefined) return localStorage.setItem('dc:' + k, JSON.stringify(v));
+    const val = JSON.parse(localStorage.getItem('dc:' + k) || 'null');
+    return val && typeof val === 'object' ? val : null;
+  } catch (e) {
+    try { localStorage.removeItem('dc:' + k); } catch (e2) {}
+    return null;
+  }
+}
+const setting = (k, dflt) => { const st = (store('Settings') || {}).state || {}; return st[k] === undefined ? dflt : st[k]; };
 const today = () => new Date().toDateString();
 
 // ---------- times (placeholder until GPS) ----------
@@ -25,10 +36,10 @@ const pad = (n) => String(n).padStart(2, '0');
 
 // ---------- per-screen hooks ----------
 const DAILY = { Main: ['i', 'count', 'done'], Home: ['done'], Tasbih: ['counts'] };
-const TRANSIENT = ['hold', 'pick', 'menu', 'confirmDel', 'editing', 'nav', 'scene', 'view', 'q', 'adding', 'draft', 'upto', 'vis', 'open', 't'];
+const TRANSIENT = ['hold', 'pick', 'menu', 'confirmDel', 'editing', 'nav', 'scene', 'view', 'q', 'adding', 'draft', 'upto', 'vis', 'open', 't', 'undo', 'confirmReset', 'resetDone', 'moving', 'visA'];
 const HOOKS = {
   Home: {
-    props: () => ({ clock: (store('Settings') || {}).state?.h24 ? '24' : '12', friday: new Date().getDay() === 5 }),
+    props: () => ({ clock: setting('h24', false) ? '24' : '12', friday: new Date().getDay() === 5 }),
   },
   Main: {
     init: (inst) => { const m = isMorningNow(); if (inst.state.morning !== m) Object.assign(inst.state, { morning: m, i: 0, count: 0, done: false }); }
@@ -40,6 +51,8 @@ let renderQueued = false;
 function queueRender() { if (!renderQueued) { renderQueued = true; queueMicrotask(() => { renderQueued = false; render(); }); } }
 class DCLogic {
   constructor(props) { this.props = props || {}; this.state = {}; }
+  // vibration respects the "vibrate when counting" setting
+  vibrate(p) { if (setting('on', {}).vib !== false && navigator.vibrate) navigator.vibrate(p); }
   setState(patch) {
     Object.assign(this.state, typeof patch === 'function' ? patch(this.state) : patch);
     if (this.__save) this.__save();
@@ -51,7 +64,7 @@ function instantiate(name, props, persist) {
   const inst = new defs[name].Component(props);
   if (persist) {
     const saved = store(name);
-    if (saved && saved.state) {
+    if (saved && saved.state && typeof saved.state === 'object') {
       const st = Object.assign({}, saved.state);
       TRANSIENT.forEach((k) => delete st[k]);
       if (saved.date !== today()) (DAILY[name] || []).forEach((k) => delete st[k]);
@@ -66,6 +79,8 @@ function instantiate(name, props, persist) {
 
 // ---------- template rendering ----------
 const ONE = /^\s*\{\{([^}]+)\}\}\s*$/;
+const HTML_NS = 'http://www.w3.org/1999/xhtml';
+let fontScale = 1;
 function look(scope, expr) {
   expr = expr.trim();
   if (expr === 'true') return true; if (expr === 'false') return false; if (expr === 'null') return null;
@@ -92,8 +107,10 @@ function build(node, scope, ctx, out) {
   }
   if (tag === 'dc-import') {
     const name = node.getAttribute('name');
+    if (!defs[name]) return;
     const props = {};
     for (const a of node.attributes) if (a.name !== 'name' && !a.name.startsWith('hint-')) props[a.name] = evalAttr(scope, a.value);
+    if (name === 'Nav' && !node.hasAttribute('morning')) props.morning = isMorningNow();
     const idx = ctx.k++;
     let kid = ctx.inst.__kids[idx];
     if (!kid || kid.__name !== name) { kid = ctx.inst.__kids[idx] = instantiate(name, props, false); kid.__name = name; }
@@ -106,8 +123,9 @@ function build(node, scope, ctx, out) {
   for (const a of node.attributes) {
     if (a.name.startsWith('on')) { const fn = evalAttr(scope, a.value); if (typeof fn === 'function') el.__h[a.name.slice(2)] = fn; continue; }
     if (a.name.startsWith('hint-')) continue;
-    const v = evalAttr(scope, a.value);
+    let v = evalAttr(scope, a.value);
     if (v === false || v == null) continue;
+    if (a.name === 'style' && fontScale !== 1 && node.namespaceURI === HTML_NS) v = String(v).replace(/font-size:\s*([\d.]+)px/g, (_, n) => 'font-size: ' + (Math.round(n * fontScale * 10) / 10) + 'px');
     el.setAttribute(a.name, v === true ? '' : String(v));
   }
   const kids = [];
@@ -150,25 +168,52 @@ function morph(old, nu) {
 
 // ---------- app shell ----------
 const app = document.getElementById('app');
-const screens = {};
+let screens = {};
 let current = 'Home';
+let failed = false;
 
-function render() {
+function showError() {
+  failed = true;
+  app.innerHTML = '<div dir="rtl" style="height:var(--h,844px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#C08E58;font-family:Changa,system-ui,sans-serif;text-align:center;padding:0 32px">'
+    + '<p style="margin:0;font-size:17px">تعذّر فتح التطبيق</p>'
+    + '<button onclick="location.reload()" style="font:inherit;font-size:14px;background:none;border:1px solid #3D2612;border-radius:999px;color:#C08E58;padding:12px 22px;min-height:44px">إعادة المحاولة</button></div>';
+}
+
+function paint() {
+  fontScale = (Number(setting('size', 100)) || 100) / 100;
   if (!screens[current]) screens[current] = Object.assign(instantiate(current, {}, true), { __name: current });
   const inst = screens[current];
   if (HOOKS[current]?.props) inst.props = HOOKS[current].props();
   const tree = renderInstance(inst, current);
-  if (app.firstChild) morph(app.firstChild, tree); else { wire(tree); app.appendChild(tree); }
+  if (app.firstChild && !failed) morph(app.firstChild, tree); else { failed = false; app.textContent = ''; wire(tree); app.appendChild(tree); }
 }
 
-function go(name) {
-  if (!defs[name]) return;
+// if a screen can't render (usually bad saved data), forget its saved data and try once more
+function render() {
+  try { paint(); } catch (e) {
+    console.error(e);
+    try { localStorage.removeItem('dc:' + current); delete screens[current]; app.textContent = ''; paint(); } catch (e2) { console.error(e2); showError(); }
+  }
+}
+
+function go(name, fromHistory) {
+  if (!defs[name]) name = 'Home';
+  if (!defs[name]) return showError();
+  const from = current;
   current = name;
   if (screens[name]) { screens[name].__kids = []; HOOKS[name]?.init?.(screens[name]); }
   app.textContent = '';
   render();
-  history.replaceState(null, '', '#' + name);
+  if (fromHistory) return;
+  // Android back button: other tabs sit one step above Home, so back returns to Home
+  if (name === 'Home') { if (history.state && history.state.dc) history.back(); else history.replaceState(null, '', '#Home'); }
+  else if (history.state && history.state.dc) history.replaceState({ dc: 1 }, '', '#' + name);
+  else if (from !== name) history.pushState({ dc: 1 }, '', '#' + name);
 }
+window.addEventListener('popstate', () => {
+  const name = history.state && history.state.dc ? location.hash.slice(1) : 'Home';
+  if (name !== current) go(SCREENS.includes(name) ? name : 'Home', true);
+});
 
 document.addEventListener('click', (e) => {
   const a = e.target.closest && e.target.closest('a[href$=".dc.html"]');
@@ -177,15 +222,48 @@ document.addEventListener('click', (e) => {
   go(a.getAttribute('href').replace('.dc.html', ''));
 });
 
+// Settings › "reset today's progress"
+window.dcResetToday = () => {
+  Object.keys(DAILY).forEach((name) => {
+    const saved = store(name);
+    if (saved && saved.state) { DAILY[name].forEach((k) => delete saved.state[k]); store(name, saved); }
+    if (name !== current) delete screens[name];
+  });
+};
+
+// new day or new half of the day while the app stays open
+let lastDay = today();
+let lastMorning = isMorningNow();
+function checkClock() {
+  const d = today(), m = isMorningNow();
+  if (d !== lastDay) {
+    lastDay = d; lastMorning = m;
+    screens = {};            // reload every screen; yesterday's daily progress is dropped on load
+    go(current, true);
+    return;
+  }
+  if (m !== lastMorning) {
+    lastMorning = m;
+    if (screens.Main) HOOKS.Main.init(screens.Main);
+    render();               // nav icon and adhkar set follow the time of day
+  }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkClock(); });
+
+// phone: fill the width. Landscape and desktop: fit the height and centre the app.
 function fit() {
-  const z = window.innerWidth / 390;
+  const w = window.innerWidth, h = window.innerHeight;
+  let z = w / 390;
+  if (w > h) z = Math.min(z, h / 740);
   app.style.zoom = z;
-  app.style.setProperty('--h', Math.round(window.innerHeight / z) + 'px');
+  app.style.setProperty('--h', Math.round(h / z) + 'px');
 }
 window.addEventListener('resize', fit);
 
 async function load(name) {
-  const html = await (await fetch('screens/' + name + '.dc.html', { cache: 'no-cache' })).text();
+  const res = await fetch('screens/' + name + '.dc.html', { cache: 'no-cache' });
+  if (!res.ok) throw new Error(name + ': ' + res.status);
+  const html = await res.text();
   const doc = new DOMParser().parseFromString(html, 'text/html');
   const xdc = doc.querySelector('x-dc');
   const helmet = xdc.querySelector('helmet');
@@ -201,8 +279,14 @@ async function load(name) {
 
 (async () => {
   fit();
-  await Promise.all([...SCREENS, ...PARTS].map(load));
+  // one broken screen file no longer stops the others from loading
+  const results = await Promise.allSettled([...SCREENS, ...PARTS].map(load));
+  results.forEach((r) => { if (r.status === 'rejected') console.error(r.reason); });
+  if (!SCREENS.some((n) => defs[n])) return showError();
   const start = location.hash.slice(1);
-  go(SCREENS.includes(start) ? start : 'Home');
-  setInterval(() => { if (current === 'Home') render(); }, 1000);
-})();
+  history.replaceState(null, '', '#Home');
+  current = 'Home';
+  render();
+  if (start !== 'Home' && SCREENS.includes(start)) go(start);
+  setInterval(() => { checkClock(); if (current === 'Home') render(); }, 1000);
+})().catch((e) => { console.error(e); showError(); });
