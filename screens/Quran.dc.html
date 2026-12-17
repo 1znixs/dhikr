@@ -107,8 +107,11 @@ input::placeholder{color:#8E6334}
             <span data-a="{{ a.ref }}" onPointerDown="{{ a.down }}" onPointerMove="{{ a.move }}" onPointerUp="{{ a.up }}" onPointerLeave="{{ a.up }}" onPointerCancel="{{ a.up }}" onContextMenu="{{ a.ctx }}" style="border-radius: 8px; background: {{ a.bg }}; transition: background {{ a.tr }}"><span style="color: #c08e58">{{ a.t }}</span> <span style="position: relative; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; vertical-align: middle"><svg width="30" height="30" viewBox="0 0 30 30" style="position: absolute; inset: 0" aria-hidden="true"><rect x="6" y="6" width="18" height="18" rx="2" fill="{{ a.f1 }}" stroke="{{ a.s1 }}" stroke-width="{{ a.w }}"></rect><rect x="6" y="6" width="18" height="18" rx="2" transform="rotate(45 15 15)" fill="{{ a.f2 }}" stroke="{{ a.s2 }}" stroke-width="{{ a.w }}"></rect><circle cx="15" cy="15" r="7.5" fill="{{ a.f3 }}" stroke="{{ a.s3 }}" stroke-width="{{ a.w3 }}"></circle><text x="15" y="15.5" text-anchor="middle" dominant-baseline="central" fill="{{ a.mcol }}" style="font-family: 'Changa', sans-serif; font-size: 12px; font-weight: 500">{{ a.n }}</text></svg></span> </span>
           </sc-for>
         </div>
-        <sc-if value="{{ sr.more }}" hint-placeholder-val="{{ false }}">
-          <p style="text-align: center; color: #8E6334; font-size: 14px; margin: 14px 0 0">… بقية السورة في التطبيق</p>
+        <sc-if value="{{ sr.loading }}" hint-placeholder-val="{{ false }}">
+          <p style="text-align: center; color: #8E6334; font-size: 14px; margin: 14px 0 0">جارٍ تحميل السورة…</p>
+        </sc-if>
+        <sc-if value="{{ sr.failed }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ retryText }}" style="display: block; margin: 14px auto 0; background: none; border: 1px solid #3D2612; border-radius: 999px; color: #C08E58; padding: 10px 20px; min-height: 44px; font-size: 14px; cursor: pointer">تعذّر تحميل النص · إعادة المحاولة</button>
         </sc-if>
         </section>
         </sc-for>
@@ -176,6 +179,7 @@ input::placeholder{color:#8E6334}
             </div>
           </div>
         </sc-for>
+        <p style="text-align: center; color: #8E6334; font-size: 12px; margin: 28px 0 70px">نص المصحف (الرسم العثماني) من <a href="https://tanzil.net" target="_blank" rel="noopener" style="color: #A8743F">مشروع تنزيل</a></p>
       </div>
     </div>
   </sc-if>
@@ -188,6 +192,12 @@ class Component extends DCLogic {
     super(props);
     this.state = { view: 'read', cur: 1, upto: 3, vis: 1, hold: null, menu: false, editing: false, pick: null, q: '', active: 0, confirmDel: null,
       pins: [{ name: 'ختمتي', color: '#2F6B4A', at: null }] };
+    this.fetchText();
+  }
+  fetchText() {
+    if (Component.TEXT) return;
+    this._textErr = false;
+    Component.loadText().then(() => this.setState({}), () => { this._textErr = true; this.setState({}); });
   }
   static NAMES = 'الفاتحة البقرة آل_عمران النساء المائدة الأنعام الأعراف الأنفال التوبة يونس هود يوسف الرعد إبراهيم الحجر النحل الإسراء الكهف مريم طه الأنبياء الحج المؤمنون النور الفرقان الشعراء النمل القصص العنكبوت الروم لقمان السجدة الأحزاب سبأ فاطر يس الصافات ص الزمر غافر فصلت الشورى الزخرف الدخان الجاثية الأحقاف محمد الفتح الحجرات ق الذاريات الطور النجم القمر الرحمن الواقعة الحديد المجادلة الحشر الممتحنة الصف الجمعة المنافقون التغابن الطلاق التحريم الملك القلم الحاقة المعارج نوح الجن المزمل المدثر القيامة الإنسان المرسلات النبأ النازعات عبس التكوير الانفطار المطففين الانشقاق البروج الطارق الأعلى الغاشية الفجر البلد الشمس الليل الضحى الشرح التين العلق القدر البينة الزلزلة العاديات القارعة التكاثر العصر الهمزة الفيل قريش الماعون الكوثر الكافرون النصر المسد الإخلاص الفلق الناس'.split(' ').map((s) => s.replace('_', ' '));
   // first surah starting in each juz (1..30); 0 = no surah starts there
@@ -197,10 +207,22 @@ class Component extends DCLogic {
   // first page of each surah in the Madinah mushaf (604 pages)
   static PAGE = [1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,312,322,332,342,350,359,367,377,385,396,404,411,415,418,428,434,440,446,453,458,467,477,483,489,496,499,502,507,511,515,518,520,523,526,528,531,534,537,542,545,549,551,553,554,556,558,560,562,564,566,568,570,572,574,575,577,578,580,582,583,585,586,587,587,589,590,591,591,592,593,594,595,595,596,596,597,597,598,598,599,599,600,600,601,601,601,602,602,602,603,603,603,604,604,604];
   static COLORS = ['#2F6B4A', '#2E5A8C', '#8C2F2F', '#5E3F86', '#8A6A1E'];
-  static TEXT = {
-    1: ['بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', 'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ', 'الرَّحْمَٰنِ الرَّحِيمِ', 'مَالِكِ يَوْمِ الدِّينِ', 'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ', 'اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ', 'صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ'],
-    2: ['الم', 'ذَٰلِكَ الْكِتَابُ لَا رَيْبَ فِيهِ هُدًى لِّلْمُتَّقِينَ', 'الَّذِينَ يُؤْمِنُونَ بِالْغَيْبِ وَيُقِيمُونَ الصَّلَاةَ وَمِمَّا رَزَقْنَاهُمْ يُنفِقُونَ']
-  };
+  // full text: Tanzil Uthmani 1.1 (quran-uthmani.txt, kept verbatim), loaded once and cached by sw.js for offline use
+  static TEXT = null;
+  static loadText() {
+    if (!Component._loading) Component._loading = fetch('quran-uthmani.txt').then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); }).then((txt) => {
+      const T = {};
+      txt.split('\n').forEach((line) => {
+        const m = line.match(/^(\d+)\|(\d+)\|(.*)$/); if (!m) return;
+        let t = m[3].trim(); const n = +m[1];
+        // the file puts the basmala at the start of each surah's first ayah; it is shown once above the surah instead
+        if (m[2] === '1' && n !== 1 && n !== 9) t = t.split(' ').slice(4).join(' ');
+        (T[n] = T[n] || []).push(t);
+      });
+      Component.TEXT = T;
+    }).catch((e) => { Component._loading = null; throw e; });
+    return Component._loading;
+  }
   ind(n) { return String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]); }
   pagesLabel(k) { return k === 1 ? 'صفحة واحدة' : k === 2 ? 'صفحتان' : k <= 10 ? k + ' صفحات' : k + ' صفحة'; }
   norm(s) { return s.replace(/[\u064B-\u0652\u0670]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/^ال/, '').replace(/ /g, ''); }
@@ -250,8 +272,8 @@ class Component extends DCLogic {
       });
     });
     const mkSur = (n) => ({
-      n, name: C.NAMES[n - 1], basmala: n !== 1 && n !== 9, more: n !== 1,
-      ayat: (C.TEXT[n] || []).map((t, k) => {
+      n, name: C.NAMES[n - 1], basmala: n !== 1 && n !== 9, loading: !C.TEXT && !this._textErr, failed: !C.TEXT && !!this._textErr,
+      ayat: ((C.TEXT && C.TEXT[n]) || []).map((t, k) => {
         const ref = n + ':' + (k + 1);
         // oldest mark colors the outer square, the 2nd the angled square, the 3rd the circle
         const L = pins.filter((p) => p.at === ref).sort((a, b) => (a.t || 0) - (b.t || 0)).map((p) => p.color), c1 = L[0], c2 = L[1] || c1, multi = L.length > 1, c3 = multi ? L[2] : c1;
@@ -329,7 +351,8 @@ class Component extends DCLogic {
       openList: () => this.setState({ view: 'list', menu: false, pick: null }),
       backRead: () => this.setState({ view: 'read' }),
       q: s.q, setQ: (e) => this.setState({ q: e.target.value }),
-      groups, noResults: q && !groups.length
+      groups, noResults: q && !groups.length,
+      retryText: () => { this.fetchText(); this.setState({}); }
     };
   }
 }
