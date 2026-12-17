@@ -14,7 +14,7 @@
 body{margin:0;background:#000}
 button{font:inherit}
 input{font:inherit}
-input::placeholder{color:#6B4A2A}
+input::placeholder{color:#8E6334}
 .scroll::-webkit-scrollbar{width:0}
 @keyframes drop{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
 @keyframes rise{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
@@ -31,8 +31,8 @@ input::placeholder{color:#6B4A2A}
   <sc-if value="{{ isRead }}" hint-placeholder-val="{{ true }}">
     <div style="display: flex; flex-direction: column; height: 100%; animation: tabIn 0.15s ease-out">
       <div style="display: flex; align-items: center; justify-content: space-between; padding: 52px 20px 8px">
-        <h1 style="margin: 0; font-size: 26px; font-weight: 600; padding: 0 4px">القرآن</h1>
-        <div style="text-align: left; line-height: 1.3; padding: 0 4px">
+        <h1 style="margin: 0; font-size: 26px; font-weight: 600">القرآن</h1>
+        <div style="text-align: left; line-height: 1.3">
           <div style="font-size: 14px; color: #A8743F">الجزء <span style="font-family: 'Chakra Petch', sans-serif">{{ curJuz }}</span></div>
         </div>
       </div>
@@ -44,7 +44,7 @@ input::placeholder{color:#6B4A2A}
           <span style="font-size: 12px; color: #A8743F; flex-shrink: 0; transition: transform 0.2s; display: inline-block; transform: {{ chevron }}">▼</span>
         </button>
         <button onClick="{{ openList }}" aria-label="فهرس السور" style="min-height: 48px; padding: 0 10px; border: none; background: none; color: #C08E58; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; line-height: 1.15">
-          <span style="font-size: 11px; color: #8E6334">السور</span>
+          <span style="font-size: 11px; color: #A8743F">السور</span>
           <span style="display: inline-flex; align-items: center; gap: 6px; font-family: 'Amiri Quran', 'Mirza', serif; font-size: 20px; white-space: nowrap">{{ visName }}</span>
         </button>
         <span></span>
@@ -69,7 +69,7 @@ input::placeholder{color:#6B4A2A}
                   <span style="width: 12px; height: 12px; border-radius: 50%; background: {{ p.color }}; flex-shrink: 0"></span>
                   <span style="display: flex; flex-direction: column; line-height: 1.25; min-width: 0">
                     <span style="font-size: 14px">{{ p.name }}</span>
-                    <span style="font-size: 12px; color: #A8743F">{{ p.where }} · <span dir="ltr" style="font-family: 'Chakra Petch', sans-serif">{{ p.pct }}</span></span>
+                    <span style="font-size: 12px; color: #A8743F">{{ p.where }}<span style="font-family: 'Chakra Petch', sans-serif">{{ p.pct }}</span></span>
                   </span>
                 </button>
               </sc-for>
@@ -79,7 +79,7 @@ input::placeholder{color:#6B4A2A}
               <sc-for list="{{ pins }}" as="p" hint-placeholder-count="3">
                 <div style="display: flex; flex-direction: column; gap: 8px; padding: 10px; border-bottom: 1px solid #24170B">
                   <div style="display: flex; align-items: center; gap: 8px">
-                    <input value="{{ p.name }}" onInput="{{ p.rename }}" aria-label="اسم العلامة" style="flex: 1; min-width: 0; background: #000; border: 1px solid #3D2612; border-radius: 10px; padding: 6px 10px; color: #C08E58; font-size: 14px; outline: none">
+                    <input value="{{ p.rawName }}" onInput="{{ p.rename }}" aria-label="اسم العلامة" style="flex: 1; min-width: 0; background: #000; border: 1px solid #3D2612; border-radius: 10px; padding: 6px 10px; color: #C08E58; font-size: 14px; outline: none">
                     <button onClick="{{ p.del }}" style="border: 1px solid #3D2612; border-radius: 10px; background: {{ p.delBg }}; color: {{ p.delCol }}; padding: 6px 10px; min-height: 44px; font-size: 12px; cursor: pointer; white-space: nowrap">{{ p.delLabel }}</button>
                   </div>
                   <div style="display: flex; gap: 10px; padding-right: 2px">
@@ -104,11 +104,11 @@ input::placeholder{color:#6B4A2A}
         </sc-if>
         <div style="text-align: justify; font-family: 'Amiri Quran', 'Mirza', serif; font-size: 24px; line-height: 2.4; color: #C08E58; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none">
           <sc-for list="{{ sr.ayat }}" as="a" hint-placeholder-count="5">
-            <span onPointerDown="{{ a.down }}" onPointerUp="{{ a.up }}" onPointerLeave="{{ a.up }}" onPointerCancel="{{ a.up }}" onContextMenu="{{ a.ctx }}" style="border-radius: 8px; background: {{ a.bg }}; transition: background {{ a.tr }}"><span style="color: #c08e58">{{ a.t }}</span> <span style="position: relative; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; vertical-align: middle"><svg width="30" height="30" viewBox="0 0 30 30" style="position: absolute; inset: 0" aria-hidden="true"><rect x="6" y="6" width="18" height="18" rx="2" fill="{{ a.f1 }}" stroke="{{ a.s1 }}" stroke-width="{{ a.w }}"></rect><rect x="6" y="6" width="18" height="18" rx="2" transform="rotate(45 15 15)" fill="{{ a.f2 }}" stroke="{{ a.s2 }}" stroke-width="{{ a.w }}"></rect><circle cx="15" cy="15" r="7.5" fill="{{ a.f3 }}" stroke="{{ a.s3 }}" stroke-width="{{ a.w3 }}"></circle><text x="15" y="15.5" text-anchor="middle" dominant-baseline="central" fill="{{ a.mcol }}" style="font-family: 'Changa', sans-serif; font-size: 12px; font-weight: 500">{{ a.n }}</text></svg></span> </span>
+            <span data-a="{{ a.ref }}" onPointerDown="{{ a.down }}" onPointerMove="{{ a.move }}" onPointerUp="{{ a.up }}" onPointerLeave="{{ a.up }}" onPointerCancel="{{ a.up }}" onContextMenu="{{ a.ctx }}" style="border-radius: 8px; background: {{ a.bg }}; transition: background {{ a.tr }}"><span style="color: #c08e58">{{ a.t }}</span> <span style="position: relative; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; vertical-align: middle"><svg width="30" height="30" viewBox="0 0 30 30" style="position: absolute; inset: 0" aria-hidden="true"><rect x="6" y="6" width="18" height="18" rx="2" fill="{{ a.f1 }}" stroke="{{ a.s1 }}" stroke-width="{{ a.w }}"></rect><rect x="6" y="6" width="18" height="18" rx="2" transform="rotate(45 15 15)" fill="{{ a.f2 }}" stroke="{{ a.s2 }}" stroke-width="{{ a.w }}"></rect><circle cx="15" cy="15" r="7.5" fill="{{ a.f3 }}" stroke="{{ a.s3 }}" stroke-width="{{ a.w3 }}"></circle><text x="15" y="15.5" text-anchor="middle" dominant-baseline="central" fill="{{ a.mcol }}" style="font-family: 'Changa', sans-serif; font-size: 12px; font-weight: 500">{{ a.n }}</text></svg></span> </span>
           </sc-for>
         </div>
         <sc-if value="{{ sr.more }}" hint-placeholder-val="{{ false }}">
-          <p style="text-align: center; color: #6B4A2A; font-size: 14px; margin: 14px 0 0">… بقية السورة في التطبيق</p>
+          <p style="text-align: center; color: #8E6334; font-size: 14px; margin: 14px 0 0">… بقية السورة في التطبيق</p>
         </sc-if>
         </section>
         </sc-for>
@@ -118,7 +118,7 @@ input::placeholder{color:#6B4A2A}
         <div style="position: absolute; left: {{ popX }}; top: {{ popTop }}; bottom: {{ popBottom }}; width: {{ popW }}; z-index: 15; background: #140C05; border: 1px solid #3D2612; border-radius: 20px; padding: 8px; box-sizing: border-box; animation: pop 0.18s cubic-bezier(.2,.8,.2,1); transform-origin: {{ popOrigin }}; box-shadow: 0 10px 30px #000">
           <span style="position: absolute; left: {{ tailX }}; top: {{ tailY }}; width: 12px; height: 12px; box-sizing: border-box; background: #140C05; border: solid #3D2612; border-width: {{ tailBorder }}; transform: rotate(45deg)"></span>
           <sc-if value="{{ showErr }}" hint-placeholder-val="{{ false }}">
-            <p role="alert" style="position: relative; margin: 2px 4px 8px; text-align: center; font-size: 13px; color: #E8705F; animation: {{ errAnim }} 0.4s ease-in-out">الحد الأقصى ٣ علامات لكل آية</p>
+            <p role="alert" style="position: relative; margin: 2px 4px 8px; text-align: center; font-size: 13px; color: #E8705F; animation: {{ errAnim }} 0.4s ease-in-out">الحد الأقصى 3 علامات لكل آية</p>
           </sc-if>
           <div style="position: relative; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none">
             <sc-for list="{{ pins }}" as="p" hint-placeholder-count="3">
@@ -156,7 +156,7 @@ input::placeholder{color:#6B4A2A}
             <div style="display: flex; align-items: center; gap: 8px; padding: 0 4px 8px; font-size: 14px; color: #A8743F">
               <span style="width: 6px; height: 6px; border-radius: 50%; background: #C08E58"></span>
               <span>الجزء <span style="font-family: 'Chakra Petch', sans-serif">{{ g.juz }}</span></span>
-              <span style="font-size: 12px; color: #6B4A2A">{{ g.note }}</span>
+              <span style="font-size: 12px; color: #8E6334">{{ g.note }}</span>
             </div>
             <div style="display: flex; flex-direction: column; gap: 6px">
               <sc-for list="{{ g.items }}" as="s" hint-placeholder-count="2">
@@ -187,14 +187,12 @@ class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.state = { view: 'read', cur: 1, upto: 3, vis: 1, hold: null, menu: false, editing: false, pick: null, q: '', active: 0, confirmDel: null,
-      pins: [
-        { name: 'ختمتي', color: '#2F6B4A', at: '1:5', pct: '3%', t: 1 },
-        { name: 'قراءة الجمعة', color: '#2E5A8C', at: '2:2', pct: '1%', t: 2 },
-        { name: 'مراجعة الحفظ', color: '#8C2F2F', at: '2:1', pct: '0%', t: 3 }
-      ] };
+      pins: [{ name: 'ختمتي', color: '#2F6B4A', at: null }] };
   }
   static NAMES = 'الفاتحة البقرة آل_عمران النساء المائدة الأنعام الأعراف الأنفال التوبة يونس هود يوسف الرعد إبراهيم الحجر النحل الإسراء الكهف مريم طه الأنبياء الحج المؤمنون النور الفرقان الشعراء النمل القصص العنكبوت الروم لقمان السجدة الأحزاب سبأ فاطر يس الصافات ص الزمر غافر فصلت الشورى الزخرف الدخان الجاثية الأحقاف محمد الفتح الحجرات ق الذاريات الطور النجم القمر الرحمن الواقعة الحديد المجادلة الحشر الممتحنة الصف الجمعة المنافقون التغابن الطلاق التحريم الملك القلم الحاقة المعارج نوح الجن المزمل المدثر القيامة الإنسان المرسلات النبأ النازعات عبس التكوير الانفطار المطففين الانشقاق البروج الطارق الأعلى الغاشية الفجر البلد الشمس الليل الضحى الشرح التين العلق القدر البينة الزلزلة العاديات القارعة التكاثر العصر الهمزة الفيل قريش الماعون الكوثر الكافرون النصر المسد الإخلاص الفلق الناس'.split(' ').map((s) => s.replace('_', ' '));
   // first surah starting in each juz (1..30); 0 = no surah starts there
+  // where each juz begins (surah, ayah), for the juz label above the text
+  static JUZ_AT = [[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
   static JUZ_START = [1, 0, 3, 4, 0, 5, 6, 7, 8, 9, 10, 12, 13, 15, 17, 19, 21, 23, 26, 28, 30, 34, 37, 40, 42, 46, 52, 58, 67, 78];
   // first page of each surah in the Madinah mushaf (604 pages)
   static PAGE = [1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,312,322,332,342,350,359,367,377,385,396,404,411,415,418,428,434,440,446,453,458,467,477,483,489,496,499,502,507,511,515,518,520,523,526,528,531,534,537,542,545,549,551,553,554,556,558,560,562,564,566,568,570,572,574,575,577,578,580,582,583,585,586,587,587,589,590,591,591,592,593,594,595,595,596,596,597,597,598,598,599,599,600,600,601,601,601,602,602,602,603,603,603,604,604,604];
@@ -206,6 +204,7 @@ class Component extends DCLogic {
   ind(n) { return String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]); }
   pagesLabel(k) { return k === 1 ? 'صفحة واحدة' : k === 2 ? 'صفحتان' : k <= 10 ? k + ' صفحات' : k + ' صفحة'; }
   norm(s) { return s.replace(/[\u064B-\u0652\u0670]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/^ال/, '').replace(/ /g, ''); }
+  _cancelHold() { clearTimeout(this._t); this._t = null; const el = this._el; this._el = null; if (el) { el.style.transition = 'background 0.15s'; el.style.background = 'transparent'; } }
   setPins(fn) { this.setState({ pins: this.state.pins.map(fn) }); }
   popPos(el, count) {
     const w = Math.min(358, count * 68 + 14), h = 76;
@@ -220,15 +219,21 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state, C = Component;
     const pins = s.pins, act = pins[s.active] || pins[0];
-    const surahJuz = (n) => { let j = 1; C.JUZ_START.forEach((st, i) => { if (st && st <= n) j = i + 1; }); return j; };
+    const juzOf = (sn, an) => { let j = 1; C.JUZ_AT.forEach(([js, ja], i) => { if (sn > js || (sn === js && an >= ja)) j = i + 1; }); return j; };
+    const pinName = (p, i) => (p.name || '').trim() || 'علامة ' + (i + 1);
+    // blank names (renamed to nothing) get a default name when editing ends
+    const fixNames = () => pins.map((p, i) => (p.name || '').trim() ? p : Object.assign({}, p, { name: pinName(p, i) }));
     const pinVals = pins.map((p, i) => {
       const [sn, an] = p.at ? p.at.split(':') : [null, null];
       const del = s.confirmDel === i;
       return Object.assign({}, p, {
+        name: pinName(p, i), rawName: p.name,
         where: sn ? C.NAMES[sn - 1] + ' ' + an : 'لم توضع بعد',
+        // rough progress through the mushaf, from the page where the pinned surah starts
+        pct: sn ? ' · ' + Math.round(C.PAGE[sn - 1] / 604 * 100) + '%' : '',
         rowBg: i === s.active ? '#1A1008' : 'transparent',
         ring: p.at && p.at === s.pick ? '0 0 0 2px #140C05, 0 0 0 3.5px #F2E6D8' : 'none',
-        choose: () => this.setState(Object.assign({ active: i, menu: false }, sn ? jump(+sn) : {})),
+        choose: () => this.setState(Object.assign({ active: i, menu: false }, sn ? jump(+sn, +an) : {})),
         placeHere: () => {
           if (p.at === s.pick) { this.setState({ active: i, pick: null }); return; }
           if (pins.filter((q) => q.at === s.pick).length >= 3) { this.setState({ errN: (s.errN || 0) + 1, errFor: s.pick }); return; }
@@ -251,14 +256,16 @@ class Component extends DCLogic {
         // oldest mark colors the outer square, the 2nd the angled square, the 3rd the circle
         const L = pins.filter((p) => p.at === ref).sort((a, b) => (a.t || 0) - (b.t || 0)).map((p) => p.color), c1 = L[0], c2 = L[1] || c1, multi = L.length > 1, c3 = multi ? L[2] : c1;
         const lit = s.pick === ref;
-        const place = () => { this._t = null; const el = this._el; this._el = null; if (el) { el.style.background = 'transparent'; el.style.transition = 'background 0.15s'; } if (navigator.vibrate) navigator.vibrate(25); this._placedAt = Date.now(); this.setState(Object.assign({ hold: null, pick: ref, menu: false }, this.popPos(el, pins.length + 1))); };
-        return { t, n: this.ind(k + 1),
+        const place = () => { this._t = null; const el = this._el; this._el = null; if (el) { el.style.background = 'transparent'; el.style.transition = 'background 0.15s'; } this.vibrate(25); this._placedAt = Date.now(); this.setState(Object.assign({ hold: null, pick: ref, menu: false }, this.popPos(el, pins.length + 1))); };
+        return { t, n: this.ind(k + 1), ref,
           bg: lit ? 'rgba(192,142,88,0.16)' : 'transparent', tr: '0.15s',
           // 1 mark fills the star; 2-3 marks color only the borders: outer square, angled square, circle
           f1: multi || !c1 ? 'none' : c1, f2: multi || !c1 ? 'none' : c2, f3: multi || !c1 ? '#000' : c3,
           s1: c1 || '#6B4A2A', s2: c2 || '#6B4A2A', s3: c3 || '#6B4A2A', w: multi ? 1.5 : 1.2, w3: c3 && multi ? 1.4 : 0.8,
           mcol: multi ? '#C08E58' : c1 ? '#F2E6D8' : '#C08E58',
-          down: (e) => { clearTimeout(this._t); if (this._el) { this._el.style.background = 'transparent'; } const el = e && e.currentTarget; this._el = el || null; if (el) { el.style.transition = 'background 0.5s'; el.style.background = 'rgba(192,142,88,0.16)'; } this._t = setTimeout(place, 500); },
+          down: (e) => { clearTimeout(this._t); if (this._el) { this._el.style.background = 'transparent'; } const el = e && e.currentTarget; this._el = el || null; this._xy = e ? [e.clientX, e.clientY] : null; if (el) { el.style.transition = 'background 0.5s'; el.style.background = 'rgba(192,142,88,0.16)'; } this._t = setTimeout(place, 500); },
+          // a finger that drifts more than a few pixels is scrolling, not holding
+          move: (e) => { if (this._t && this._xy && e && Math.hypot(e.clientX - this._xy[0], e.clientY - this._xy[1]) > 8) this._cancelHold(); },
           up: () => { if (this._t) { clearTimeout(this._t); this._t = null; const el = this._el; this._el = null; if (el) { el.style.transition = 'background 0.15s'; el.style.background = 'transparent'; } } },
           ctx: (e) => { if (e && e.preventDefault) e.preventDefault(); } };
       })
@@ -270,11 +277,22 @@ class Component extends DCLogic {
       const el = e.currentTarget;
       if (this.state.pick && Date.now() - (this._placedAt || 0) > 400) this.setState({ pick: null });
       if (el.scrollTop + el.clientHeight > el.scrollHeight - 400 && n + s.upto - 1 < 114) this.setState({ upto: this.state.upto + 2 });
-      let vis = n;
-      el.querySelectorAll('[data-sn]').forEach((sec) => { if (sec.offsetTop - el.offsetTop <= el.scrollTop + 80) vis = +sec.getAttribute('data-sn'); });
-      if (vis !== this.state.vis) this.setState({ vis });
+      let vis = n, va = 1;
+      el.querySelectorAll('[data-sn]').forEach((sec) => { if (sec.offsetTop - el.offsetTop <= el.scrollTop + 80) { vis = +sec.getAttribute('data-sn'); va = 1; } });
+      const top = el.getBoundingClientRect().top + 80;
+      el.querySelectorAll('[data-sn="' + vis + '"] [data-a]').forEach((a) => { if (a.getBoundingClientRect().top <= top) va = +a.getAttribute('data-a').split(':')[1]; });
+      if (vis !== this.state.vis || va !== this.state.visA) this.setState({ vis, visA: va });
     };
-    const jump = (k) => { setTimeout(() => { const el = document.querySelector('.scroll'); if (el) el.scrollTop = 0; }, 0); return { cur: k, vis: k, upto: 3 }; };
+    // open a surah; with an ayah, scroll to that ayah (used by pins)
+    const jump = (k, a) => {
+      setTimeout(() => {
+        const el = document.querySelector('.scroll'); if (!el) return;
+        const ay = a && el.querySelector('[data-a="' + k + ':' + a + '"]');
+        if (ay) el.scrollTop += ay.getBoundingClientRect().top - el.getBoundingClientRect().top - el.clientHeight / 3;
+        else el.scrollTop = 0;
+      }, 0);
+      return { cur: k, vis: k, visA: a || 1, upto: 3 };
+    };
     const q = this.norm(s.q.trim());
     const groups = [];
     for (let j = 1; j <= 30; j++) {
@@ -292,21 +310,21 @@ class Component extends DCLogic {
     }
     return {
       isRead: s.view === 'read', isList: s.view === 'list',
-      curTitle: 'سورة ' + C.NAMES[n - 1], visName: C.NAMES[(s.vis || n) - 1], curJuz: surahJuz(s.vis || n),
-      activeName: act.name, activeColor: act.color,
+      curTitle: 'سورة ' + C.NAMES[n - 1], visName: C.NAMES[(s.vis || n) - 1], curJuz: juzOf(s.vis || n, s.visA || 1),
+      activeName: pinName(act, pins.indexOf(act)), activeColor: act.color,
       menu: s.menu, chevron: s.menu ? 'rotate(180deg)' : 'none',
       editing: s.editing, notEditing: !s.editing,
-      toggleMenu: () => this.setState({ menu: !s.menu, editing: false, confirmDel: null, pick: null }),
-      toggleEdit: () => this.setState({ editing: !s.editing, confirmDel: null }),
-      addPin: () => this.setState({ pins: pins.concat([{ name: 'علامة ' + (pins.length + 1), color: C.COLORS[pins.length % C.COLORS.length], at: null, pct: '0%' }]) }),
-      closeAll: () => { if (Date.now() - (this._placedAt || 0) < 400) return; if (s.menu || s.pick) this.setState({ menu: false, editing: false, confirmDel: null, pick: null }); },
+      toggleMenu: () => this.setState({ menu: !s.menu, editing: false, confirmDel: null, pick: null, pins: fixNames() }),
+      toggleEdit: () => this.setState({ editing: !s.editing, confirmDel: null, pins: fixNames() }),
+      addPin: () => this.setState({ pins: pins.concat([{ name: 'علامة ' + (pins.length + 1), color: C.COLORS[pins.length % C.COLORS.length], at: null }]) }),
+      closeAll: () => { if (Date.now() - (this._placedAt || 0) < 400) return; if (s.menu || s.pick) this.setState({ menu: false, editing: false, confirmDel: null, pick: null, pins: fixNames() }); },
       popX: s.popX, popTop: s.popTop, popBottom: s.popBottom, showErr: !!s.pick && s.errFor === s.pick, errAnim: (s.errN || 0) % 2 ? 'shakeA' : 'shakeB', popW: s.popW, tailX: s.tailX, tailY: s.tailY, tailBorder: s.tailBorder, popOrigin: s.popOrigin,
       pins: pinVals, surahs, onScroll,
       picking: !!s.pick, pickRef: s.pick ? C.NAMES[s.pick.split(':')[0] - 1] + ' ' + s.pick.split(':')[1] : '',
       cancelPick: () => this.setState({ pick: null }),
       addHere: () => {
         if (pins.filter((q) => q.at === s.pick).length >= 3) { this.setState({ errN: (s.errN || 0) + 1, errFor: s.pick }); return; }
-        this.setState({ pins: pins.concat([{ name: 'علامة ' + (pins.length + 1), color: C.COLORS[pins.length % C.COLORS.length], at: s.pick, pct: '0%', t: Date.now() }]), active: pins.length, pick: null });
+        this.setState({ pins: pins.concat([{ name: 'علامة ' + (pins.length + 1), color: C.COLORS[pins.length % C.COLORS.length], at: s.pick, t: Date.now() }]), active: pins.length, pick: null });
       },
       openList: () => this.setState({ view: 'list', menu: false, pick: null }),
       backRead: () => this.setState({ view: 'read' }),
