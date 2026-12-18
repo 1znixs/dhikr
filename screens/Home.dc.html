@@ -139,7 +139,7 @@ class Component extends DCLogic {
     const h24 = this.props.clock === '24';
     const fmt = (t) => { if (h24) return [t, '']; let [h, m] = t.split(':').map(Number); const ap = h < 12 ? 'ص' : 'م'; h = h % 12 || 12; return [h + ':' + String(m).padStart(2, '0'), ap]; };
     const prayers = P.map((p) => { const on = p[0] === key, diff = at(p[2]) - now, [time, ap] = fmt(p[2]);
-      return { name: p[1], time, ap, left: diff > 0 ? (Math.floor(diff / 3600000) + ':' + two(Math.floor(diff / 60000) % 60)) : '', after: diff > 0 ? 'بعد ' : '', fg: on ? '#E9B27A' : diff > 0 ? '#A8743F' : '#8E6334', bar: on ? '#E9B27A' : 'transparent', fw: on ? 600 : 400, fs: on ? '20px' : '19px', ts: on ? '25px' : '22px', h: '56px',
+      return { name: p[1], time, ap, left: diff > 0 ? (Math.floor(diff / 3600000) + ':' + two(Math.floor(diff / 60000) % 60) + ':' + two(Math.floor(diff / 1000) % 60)) : '', after: diff > 0 ? 'بعد ' : '', fg: on ? '#E9B27A' : diff > 0 ? '#A8743F' : '#8E6334', bar: on ? '#E9B27A' : 'transparent', fw: on ? 600 : 400, fs: on ? '20px' : '19px', ts: on ? '25px' : '22px', h: '56px',
         bg: on ? '#140C05' : 'transparent', dot: on ? '#C08E58' : 'transparent' }; });
     const L = [['kahf','قراءة سورة الكهف','110 آيات'],['salawat','الإكثار من الصلاة على النبي ﷺ','عدّاد'],['ghusl','الغسل والطيب والسواك',''],['early','التبكير إلى صلاة الجمعة',''],['dua','الدعاء في آخر ساعة بعد العصر','تنبيه']];
     const d = this.state.done;
