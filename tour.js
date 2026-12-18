@@ -3,7 +3,7 @@
 // each a card with a continue arrow and the step number, while the app shows the change behind it.
 // Tips: the screen dims slightly except a circle around one part; the circle moves, grows or shrinks
 // to the next part, with a speech bubble and a small "التالي".
-// Shown once (localStorage dc:tourDone), never over the install sheet on a phone's first browser visit.
+// Shown once (localStorage dc:tourDone), and only in the installed app, never in the browser.
 // Settings › "جولة التعريف" replays it through window.dcTour().
 (() => {
   const KEY = 'dc:tourDone';
@@ -203,8 +203,9 @@
 
   // first launch: wait until the app has drawn, and never on top of the install sheet
   let done = false; try { done = !!localStorage.getItem(KEY); } catch (e) {}
-  const firstPhoneVisit = typeof FIRST_PHONE_VISIT !== 'undefined' && FIRST_PHONE_VISIT;
-  if (done || firstPhoneVisit) return;
+  // only inside the installed app: Android and desktop report display-mode standalone, iPhone navigator.standalone
+  const installed = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+  if (done || !installed) return;
   const wait = setInterval(() => {
     if (!document.querySelector('#app nav')) return;
     clearInterval(wait);

@@ -84,7 +84,7 @@ class Component extends DCLogic {
     const pt = (d) => (sc.sx + rr * Math.cos(rad(d))).toFixed(1) + ' ' + (sc.sy - rr * Math.sin(rad(d))).toFixed(1);
     const shine = { d: sc.sr ? 'M' + pt(115) + ' A' + rr + ' ' + rr + ' 0 0 0 ' + pt(155) : 'M0 0', w: (sc.sr * 0.2).toFixed(1) };
     // the ground and the mosque are the page color, so in light mode they turn to paper
-    return { rings, shine, sc, stars, ids, mq: window.dcPage || '#000000' };
+    return { rings, shine, sc, stars, ids, mq: '#000000' };
   }
 }
 </script>
