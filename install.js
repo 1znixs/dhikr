@@ -18,6 +18,9 @@
   const remember = () => { try { localStorage.setItem(KEY, '1'); } catch (e) {} };
   const share = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
   const plus = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+  // Safari 26 icons: the round ⋯ button, and the "Open as Web App" switch (on, mirrored for Arabic)
+  const dots = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="7.5" cy="12" r=".9" fill="currentColor"/><circle cx="12" cy="12" r=".9" fill="currentColor"/><circle cx="16.5" cy="12" r=".9" fill="currentColor"/></svg>';
+  const app = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="7" cy="12" r="3" fill="currentColor"/></svg>';
   const step = (n, icon, text) => '<li><span class="n">' + n + '</span><span class="t">' + text + '</span><span class="i">' + icon + '</span></li>';
 
   function show(kind) {
@@ -49,8 +52,11 @@
     const head = '<div class="h"><img src="icon-192.png" alt=""><div><h2>ثبّت ذِكر على جهازك</h2><p>يفتح من الشاشة الرئيسية بملء الشاشة، ويعمل بدون إنترنت.</p></div></div>';
     let body;
     if (kind === 'android') body = '<div class="b"><button class="go">تثبيت</button><button class="no">ليس الآن</button></div>';
-    else if (kind === 'ios') body = '<ol>' + step(1, share, 'اضغط زر المشاركة في المتصفح') + step(2, plus, 'اختر «إضافة إلى الشاشة الرئيسية»') + step(3, '', 'اضغط «إضافة»') + '</ol>'
-      + '<p class="note">إن لم تجد زر المشاركة، اضغط زر ⋯ أولًا.</p><div class="b"><button class="no">حسنًا</button></div>';
+    else if (kind === 'ios') body = '<ol>' + step(1, dots, 'اضغط زر ⋯ بجانب شريط العنوان')
+      + step(2, share, 'اختر «مشاركة»')
+      + step(3, plus, 'مرّر للأسفل واختر «إضافة إلى الشاشة الرئيسية»')
+      + step(4, app, 'أبقِ «فتح كتطبيق ويب» مفعّلًا، ثم اضغط «إضافة»') + '</ol>'
+      + '<p class="note">إن ظهر زر المشاركة مباشرة في شريط سفاري، اضغطه وابدأ من الخطوة 3.</p><div class="b"><button class="no">حسنًا</button></div>';
     else body = '<ol>' + step(1, '<span style="font-size:20px;line-height:1">⋮</span>', 'افتح قائمة المتصفح') + step(2, plus, 'اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»') + '</ol><div class="b"><button class="no">حسنًا</button></div>';
     box.innerHTML = '<div class="s">' + head + body + '</div>';
     box.addEventListener('click', (e) => { if (e.target === box) close(); });
