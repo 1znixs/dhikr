@@ -126,16 +126,9 @@ input::placeholder{color:#8E6334}
       </div>
 
       <div class="qprog" aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 76px; z-index: 4; padding: 34px 20px 12px; background: linear-gradient(to top, #000000 60%, rgba(0,0,0,0)); pointer-events: none; opacity: {{ progOp }}; transform: {{ progTf }}; transition: opacity 0.25s ease, transform 0.25s cubic-bezier(.2,.8,.2,1)">
-        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px">
-          <span style="font-size: 12px; color: #A8743F">صفحة <span style="font-family: 'Chakra Petch', sans-serif; font-size: 14px; color: #C08E58">{{ page }}</span> من <span style="font-family: 'Chakra Petch', sans-serif">604</span></span>
-          <span dir="ltr" style="font-family: 'Chakra Petch', sans-serif; font-size: 12px; color: #8E6334">{{ progPct }}</span>
-        </div>
-        <div style="position: relative; height: 2px; background: #24170B; border-radius: 1px">
-          <sc-for list="{{ juzTicks }}" as="jt" hint-placeholder-count="29">
-            <span style="position: absolute; right: {{ jt.x }}; top: -2px; width: 1px; height: 6px; background: #3D2612"></span>
-          </sc-for>
-          <span style="position: absolute; right: 0; top: 0; height: 2px; width: {{ progW }}; background: #C08E58; border-radius: 1px"></span>
-          <span style="position: absolute; right: {{ progW }}; top: -3px; width: 8px; height: 8px; margin-right: -4px; border-radius: 50%; background: #C08E58"></span>
+        <div style="display: flex; justify-content: space-between; align-items: baseline">
+          <span style="font-size: 14px; color: #A8743F">صفحة <span style="font-family: 'Chakra Petch', sans-serif; font-size: 17px; color: #C08E58">{{ page }}</span> من <span style="font-family: 'Chakra Petch', sans-serif">604</span></span>
+          <span dir="ltr" style="font-family: 'Chakra Petch', sans-serif; font-size: 14px; color: #A8743F">{{ progPct }}</span>
         </div>
       </div>
 
@@ -379,8 +372,7 @@ class Component extends DCLogic {
     return {
       isRead: s.view === 'read', isList: s.view === 'list',
       curTitle: 'سورة ' + C.NAMES[n - 1], visName: C.NAMES[(s.vis || n) - 1], curJuz: s.vis ? juzOf(s.vis, s.visA || 1) : juzOf(n, a0 - C.FIRST[n - 1] + 1),
-      page, pageInd: page + ' / 604', progOp: s.prog ? 1 : 0, progTf: s.prog ? 'none' : 'translateY(10px)', progPct: Math.round(page / 604 * 100) + '%', progW: ((page - 1) / 603 * 100).toFixed(2) + '%',
-      juzTicks: C.JUZ_AT.slice(1).map(([js, ja]) => ({ x: ((C.pageOf(js, ja) - 1) / 603 * 100).toFixed(2) + '%' })), isFirst: page === 1, isLast: page === 604, prevOp: page === 1 ? 0.35 : 1, nextOp: page === 604 ? 0.35 : 1,
+      page, pageInd: page + ' / 604', progOp: s.prog ? 1 : 0, progTf: s.prog ? 'none' : 'translateY(10px)', progPct: Math.round(page / 604 * 100) + '%', isFirst: page === 1, isLast: page === 604, prevOp: page === 1 ? 0.35 : 1, nextOp: page === 604 ? 0.35 : 1,
       prevPage: () => goPage(page - 1), nextPage: () => goPage(page + 1), swipeStart, swipeEnd,
       activeName: pinName(act, pins.indexOf(act)), activeColor: act.color,
       menu: s.menu, chevron: s.menu ? 'rotate(180deg)' : 'none',
