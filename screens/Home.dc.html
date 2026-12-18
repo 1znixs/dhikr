@@ -31,11 +31,11 @@ button{font:inherit}
   <div style="height: 1px; background: #3D2612; margin: 0 20px; flex-shrink: 0"></div>
   <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 12px 12px 0; position: relative">
     <sc-for list="{{ prayers }}" as="p" hint-placeholder-count="6">
-      <div style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0 0 8px; color: {{ p.fg }}; transition: color 0.2s">
-        <span style="width: 6px; height: 6px; border-radius: 50%; background: {{ p.bar }}; margin-bottom: 6px"></span>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0 0 8px; border-radius: 14px; background: {{ p.bg }}; box-shadow: inset 0 0 0 1px {{ p.ring }}; color: {{ p.fg }}; transition: color 0.2s, background 0.2s">
+        <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true" style="margin: 2px 0 2px; opacity: {{ p.mark }}"><path d="M1 1.5 L6 6.5 L11 1.5" fill="none" stroke="#E9B27A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
         <span style="font-size: 14px; font-weight: {{ p.fw }}; white-space: nowrap">{{ p.name }}</span>
         <span dir="ltr" style="font-family: 'Chakra Petch', sans-serif; font-size: 16px; font-weight: {{ p.fw }}; white-space: nowrap">{{ p.time }}<span style="font-family: 'Changa', sans-serif; font-size: 10px; color: #A8743F; margin-left: 2px">{{ p.ap }}</span></span>
-        <span style="font-size: 11px; color: #A8743F; min-height: 15px; white-space: nowrap">{{ p.after }}<span dir="ltr" style="font-family: 'Chakra Petch', sans-serif">{{ p.left }}</span></span>
+        <span style="font-size: 11px; color: {{ p.subFg }}; font-weight: {{ p.subFw }}; min-height: 15px; white-space: nowrap">{{ p.after }}<span dir="ltr" style="font-family: 'Chakra Petch', sans-serif">{{ p.left }}</span></span>
       </div>
     </sc-for>
 </div>
@@ -139,8 +139,10 @@ class Component extends DCLogic {
     const h24 = this.props.clock === '24';
     const fmt = (t) => { if (h24) return [t, '']; let [h, m] = t.split(':').map(Number); const ap = h < 12 ? 'ص' : 'م'; h = h % 12 || 12; return [h + ':' + String(m).padStart(2, '0'), ap]; };
     const prayers = P.map((p) => { const on = p[0] === key, diff = at(p[2]) - now, [time, ap] = fmt(p[2]);
-      return { name: p[1], time, ap, left: diff > 0 ? (Math.floor(diff / 3600000) + ':' + two(Math.floor(diff / 60000) % 60) + ':' + two(Math.floor(diff / 1000) % 60)) : '', after: diff > 0 ? 'بعد ' : '', fg: on ? '#E9B27A' : diff > 0 ? '#A8743F' : '#8E6334', bar: on ? '#E9B27A' : 'transparent', fw: on ? 600 : 400, fs: on ? '20px' : '19px', ts: on ? '25px' : '22px', h: '56px',
-        bg: on ? '#140C05' : 'transparent', dot: on ? '#C08E58' : 'transparent' }; });
+      // the prayer whose time it is now: a raised tile, a small arrow above and الآن under it (Shuruq is not a prayer)
+      const now1 = on && key !== 'shuruq';
+      return { name: p[1], time, ap, left: !now1 && diff > 0 ? (Math.floor(diff / 3600000) + ':' + two(Math.floor(diff / 60000) % 60) + ':' + two(Math.floor(diff / 1000) % 60)) : '', after: now1 ? 'الآن' : diff > 0 ? 'بعد ' : '', mark: now1 ? 1 : 0, ring: now1 ? '#3D2612' : 'transparent', subFg: now1 ? '#E9B27A' : '#A8743F', subFw: now1 ? 600 : 400, fg: on ? '#E9B27A' : diff > 0 ? '#A8743F' : '#8E6334', bar: on ? '#E9B27A' : 'transparent', fw: on ? 600 : 400, fs: on ? '20px' : '19px', ts: on ? '25px' : '22px', h: '56px',
+        bg: now1 ? '#140C05' : 'transparent', dot: on ? '#C08E58' : 'transparent' }; });
     const L = [['kahf','قراءة سورة الكهف','110 آيات'],['salawat','الإكثار من الصلاة على النبي ﷺ','عدّاد'],['ghusl','الغسل والطيب والسواك',''],['early','التبكير إلى صلاة الجمعة',''],['dua','الدعاء في آخر ساعة بعد العصر','تنبيه']];
     const d = this.state.done;
     const sunan = L.map((l) => ({ label: l[1], hint: l[2], bg: d[l[0]] ? '#0F0904' : 'transparent', fg: d[l[0]] ? '#8E6334' : '#C08E58', box: d[l[0]] ? '#C08E58' : '#5A3A1C', fill: d[l[0]] ? '#C08E58' : 'transparent', tick: d[l[0]] ? 1 : 0, toggle: () => this.setState({ done: Object.assign({}, d, { [l[0]]: !d[l[0]] }) }) }));
