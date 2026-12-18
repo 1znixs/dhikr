@@ -125,6 +125,20 @@ input::placeholder{color:#8E6334}
         </div>
       </div>
 
+      <div class="qprog" aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 76px; z-index: 4; padding: 34px 20px 12px; background: linear-gradient(to top, #000000 60%, rgba(0,0,0,0)); pointer-events: none; opacity: {{ progOp }}; transform: {{ progTf }}; transition: opacity 0.25s ease, transform 0.25s cubic-bezier(.2,.8,.2,1)">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px">
+          <span style="font-size: 12px; color: #A8743F">صفحة <span style="font-family: 'Chakra Petch', sans-serif; font-size: 14px; color: #C08E58">{{ page }}</span> من <span style="font-family: 'Chakra Petch', sans-serif">604</span></span>
+          <span dir="ltr" style="font-family: 'Chakra Petch', sans-serif; font-size: 12px; color: #8E6334">{{ progPct }}</span>
+        </div>
+        <div style="position: relative; height: 2px; background: #24170B; border-radius: 1px">
+          <sc-for list="{{ juzTicks }}" as="jt" hint-placeholder-count="29">
+            <span style="position: absolute; right: {{ jt.x }}; top: -2px; width: 1px; height: 6px; background: #3D2612"></span>
+          </sc-for>
+          <span style="position: absolute; right: 0; top: 0; height: 2px; width: {{ progW }}; background: #C08E58; border-radius: 1px"></span>
+          <span style="position: absolute; right: {{ progW }}; top: -3px; width: 8px; height: 8px; margin-right: -4px; border-radius: 50%; background: #C08E58"></span>
+        </div>
+      </div>
+
       <sc-if value="{{ picking }}" hint-placeholder-val="{{ false }}">
         <div style="position: absolute; left: {{ popX }}; top: {{ popTop }}; bottom: {{ popBottom }}; width: {{ popW }}; z-index: 15; background: #140C05; border: 1px solid #3D2612; border-radius: 20px; padding: 8px; box-sizing: border-box; animation: pop 0.18s cubic-bezier(.2,.8,.2,1); transform-origin: {{ popOrigin }}; box-shadow: 0 10px 30px #000">
           <span style="position: absolute; left: {{ tailX }}; top: {{ tailY }}; width: 12px; height: 12px; box-sizing: border-box; background: #140C05; border: solid #3D2612; border-width: {{ tailBorder }}; transform: rotate(45deg)"></span>
@@ -242,6 +256,9 @@ class Component extends DCLogic {
   pagesLabel(k) { return k === 1 ? 'صفحة واحدة' : k === 2 ? 'صفحتان' : k <= 10 ? k + ' صفحات' : k + ' صفحة'; }
   norm(s) { return s.replace(/[\u064B-\u0652\u0670]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/^ال/, '').replace(/ /g, ''); }
   _cancelHold() { clearTimeout(this._t); this._t = null; const el = this._el; this._el = null; if (el) { el.style.transition = 'background 0.15s'; el.style.background = 'transparent'; } }
+  // page progress strip: fades in, then out again after a short rest (not saved between visits)
+  showProg() { clearTimeout(this._progT); this._progT = setTimeout(() => this.hideProg(), 2500); if (!this.state.prog) this.setState({ prog: true }); }
+  hideProg() { clearTimeout(this._progT); if (this.state.prog) this.setState({ prog: false }); }
   setPins(fn) { this.setState({ pins: this.state.pins.map(fn) }); }
   popPos(el, count) {
     const w = Math.min(358, count * 68 + 14), h = 76;
@@ -319,6 +336,9 @@ class Component extends DCLogic {
     const n = surahs[0].n;
     const onScroll = (e) => {
       const el = e.currentTarget;
+      // page progress: shows while scrolling back up, hides while reading down
+      const dy = el.scrollTop - (this._lastTop || 0); this._lastTop = el.scrollTop;
+      if (dy < -3) this.showProg(); else if (dy > 3) this.hideProg();
       if (this.state.pick && Date.now() - (this._placedAt || 0) > 400) this.setState({ pick: null });
       let vis = n, va = 0;
       const top = el.getBoundingClientRect().top + 80;
@@ -332,7 +352,7 @@ class Component extends DCLogic {
     }, 0);
     // open the page holding an ayah (pins, surah list) and scroll to it
     const jump = (k, a) => { toTop(k + ':' + (a || 1)); return { page: C.pageOf(k, a || 1), vis: k, visA: a || 1 }; };
-    const goPage = (pg) => { if (pg < 1 || pg > 604) return; toTop(null); this.setState({ page: pg, pick: null, menu: false, vis: null, visA: null }); };
+    const goPage = (pg) => { if (pg < 1 || pg > 604) return; toTop(null); this._lastTop = 0; this.setState({ page: pg, pick: null, menu: false, vis: null, visA: null }); this.showProg(); };
     const swipeStart = (e) => { const t = e.touches && e.touches[0]; this._sw = t && e.touches.length === 1 ? [t.clientX, t.clientY, Date.now()] : null; };
     // pages turn like a printed mushaf: swipe right for the next page, left for the previous one
     const swipeEnd = (e) => {
@@ -359,7 +379,8 @@ class Component extends DCLogic {
     return {
       isRead: s.view === 'read', isList: s.view === 'list',
       curTitle: 'سورة ' + C.NAMES[n - 1], visName: C.NAMES[(s.vis || n) - 1], curJuz: s.vis ? juzOf(s.vis, s.visA || 1) : juzOf(n, a0 - C.FIRST[n - 1] + 1),
-      page, pageInd: page + ' / 604', isFirst: page === 1, isLast: page === 604, prevOp: page === 1 ? 0.35 : 1, nextOp: page === 604 ? 0.35 : 1,
+      page, pageInd: page + ' / 604', progOp: s.prog ? 1 : 0, progTf: s.prog ? 'none' : 'translateY(10px)', progPct: Math.round(page / 604 * 100) + '%', progW: ((page - 1) / 603 * 100).toFixed(2) + '%',
+      juzTicks: C.JUZ_AT.slice(1).map(([js, ja]) => ({ x: ((C.pageOf(js, ja) - 1) / 603 * 100).toFixed(2) + '%' })), isFirst: page === 1, isLast: page === 604, prevOp: page === 1 ? 0.35 : 1, nextOp: page === 604 ? 0.35 : 1,
       prevPage: () => goPage(page - 1), nextPage: () => goPage(page + 1), swipeStart, swipeEnd,
       activeName: pinName(act, pins.indexOf(act)), activeColor: act.color,
       menu: s.menu, chevron: s.menu ? 'rotate(180deg)' : 'none',
