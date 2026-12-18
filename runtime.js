@@ -182,10 +182,12 @@ const LIGHT = {
   '6B4A2A': 'A88A68', '8E6334': '9A7A58', 'A8743F': '85623C', 'B98A57': '7E5630', 'C08E58': '7A5226', 'E9B27A': '6A4218',
   'F0A55A': '8A5A22', 'F2E6D8': '2B1E12', 'FFE8CC': '3A2818', '000': 'F6F1E8'
 };
-// light shades keep their lightness; only the hue and saturation follow the chosen main color
+// light mode: the paper shades keep their lightness and only follow the hue and saturation;
+// the ink shades (text, icons, buttons) also follow the darkness slider, kept readable on paper
 function tint(hex, t) {
   const p = toHsl(hex), h = (t.h + p.h - BASE.h + 360) % 360, s = clamp01(BASE.s ? p.s * t.s / BASE.s : t.s);
-  return toHex(h, s, p.l);
+  const l = p.l < 0.6 ? Math.max(0.05, Math.min(0.62, p.l + (t.l - BASE.l) * 0.5)) : p.l;
+  return toHex(h, s, l);
 }
 let themeMap = null, themeKey = '';
 const RGBA_GOLD = /rgba\(\s*192\s*,\s*142\s*,\s*88\s*,/g;
