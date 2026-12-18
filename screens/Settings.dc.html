@@ -62,7 +62,7 @@ button{font:inherit}
     </sc-if>
     <div style="display: flex; align-items: center; gap: 12px">
       <span style="font-size: 12px; color: #A8743F; min-width: 28px">أغمق</span>
-      <div onPointerdown="{{ lightDown }}" onPointermove="{{ lightMove }}" onPointerup="{{ dragEnd }}" onPointercancel="{{ dragEnd }}" role="slider" aria-label="درجة اللون" aria-valuemin="38" aria-valuemax="78" aria-valuenow="{{ lPct }}" style="flex: 1; position: relative; height: 44px; touch-action: none; cursor: pointer">
+      <div onPointerdown="{{ lightDown }}" onPointermove="{{ lightMove }}" onPointerup="{{ dragEnd }}" onPointercancel="{{ dragEnd }}" role="slider" aria-label="درجة اللون" aria-valuemin="25" aria-valuemax="100" aria-valuenow="{{ lPct }}" style="flex: 1; position: relative; height: 44px; touch-action: none; cursor: pointer">
         <span style="position: absolute; left: 0; right: 0; top: 17px; height: 10px; border-radius: 5px; background: {{ lightBg }}"></span>
         <span style="position: absolute; top: 9px; left: {{ lightX }}; width: 26px; height: 26px; margin-left: -13px; box-sizing: border-box; border-radius: 50%; border: 2px solid #FFFFFF; box-shadow: 0 0 0 1px rgba(0,0,0,0.6); background: {{ cur }}; pointer-events: none"></span>
       </div>
@@ -105,16 +105,16 @@ class Component extends DCLogic {
     const ring = (on) => on ? '0 0 0 2px #000000, 0 0 0 4px #F2E6D8' : 'none';
     const pos = (e) => { const r = e.currentTarget.getBoundingClientRect(); return [Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), Math.max(0, Math.min(1, (e.clientY - r.top) / r.height))]; };
     const fromMap = (e) => { const [x, y] = pos(e); this.setTheme({ h: Math.round(x * 359), s: Math.round((1 - y) * 100) / 100 }); };
-    const fromLight = (e) => { const [x] = pos(e); this.setTheme({ l: Math.round((0.78 - x * 0.4) * 100) / 100 }); };
+    const fromLight = (e) => { const [x] = pos(e); this.setTheme({ l: Math.round((1 - x * 0.75) * 100) / 100 }); };
     const down = (kind, fn) => (e) => { this._drag = kind; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) {} fn(e); };
-    const L = Math.round(t.l * 100) + '%', hues = [0, 60, 120, 180, 240, 300, 360].map((h) => 'hsl(' + h + ', 100%, ' + L + ')').join(', ');
+    const L = Math.round(Math.max(0.3, Math.min(0.75, t.l)) * 100) + '%', hues = [0, 60, 120, 180, 240, 300, 360].map((h) => 'hsl(' + h + ', 100%, ' + L + ')').join(', ');
     return {
       swatches: C.PRESETS.map((p) => ({ name: p[0], bg: hsl(p[1], p[2], p[3]), on: preset === p ? 'true' : 'false', ring: ring(preset === p), pick: () => this.setState({ theme: { h: p[1], s: p[2], l: p[3] }, mapOpen: false }) }))
         .concat([{ name: 'لون مخصص', bg: 'conic-gradient(hsl(0, 55%, 62%), hsl(60, 55%, 62%), hsl(120, 55%, 62%), hsl(180, 55%, 62%), hsl(240, 55%, 62%), hsl(300, 55%, 62%), hsl(360, 55%, 62%))', on: preset ? 'false' : 'true', ring: ring(!preset), pick: () => this.setState({ mapOpen: !this.state.mapOpen }) }]),
       colorName: preset ? preset[0] : 'لون مخصص', mapOpen: !!this.state.mapOpen, cur: hsl(t.h, t.s, t.l),
       mapBg: 'linear-gradient(to bottom, hsla(0, 0%, ' + L + ', 0), hsl(0, 0%, ' + L + ')), linear-gradient(to right, ' + hues + ')',
       mapX: (t.h / 359 * 100) + '%', mapY: ((1 - t.s) * 100) + '%',
-      lightBg: 'linear-gradient(to left, ' + hsl(t.h, t.s, 0.38) + ', ' + hsl(t.h, t.s, 0.78) + ')', lightX: ((0.78 - t.l) / 0.4 * 100) + '%', lPct: Math.round(t.l * 100),
+      lightBg: 'linear-gradient(to left, ' + hsl(t.h, t.s, 0.25) + ', ' + hsl(t.h, t.s, 1) + ')', lightX: ((1 - t.l) / 0.75 * 100) + '%', lPct: Math.round(t.l * 100),
       mapDown: down('map', fromMap), lightDown: down('light', fromLight),
       mapMove: (e) => { if (this._drag === 'map') fromMap(e); }, lightMove: (e) => { if (this._drag === 'light') fromLight(e); },
       dragEnd: () => { this._drag = null; }
