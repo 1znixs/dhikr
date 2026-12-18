@@ -136,10 +136,6 @@ class Component extends DCLogic {
     const sc = Object.assign({}, S[key], { next: nx[0][1], left: two(Math.floor(sec / 3600)) + ':' + two(Math.floor(sec / 60) % 60) + ':' + two(sec % 60), dayLine: 'يوم ' + days[now.getDay()] });
     const pts = [[30,40,1],[70,90,0.8],[110,30,1.2],[150,70,0.7],[200,25,1],[240,95,0.9],[260,45,0.7],[330,120,1],[360,40,1.2],[20,140,0.8],[90,170,0.6],[175,130,1],[220,160,0.7],[350,180,0.8],[130,110,0.6],[285,20,0.8],[50,200,0.7],[380,90,0.6]];
     const stars = pts.map((p, i) => ({ x: p[0], y: p[1], r: p[2], o: (sc.starO * (0.4 + (i % 3) * 0.3)).toFixed(2) }));
-    const nav = this.state.nav || 0;
-    const navGo = (k) => (e) => { if (this._pass) { this._pass = false; return; } if (k === nav) { e.preventDefault(); return; } e.preventDefault(); const el = e.currentTarget; this.setState({ nav: k }); setTimeout(() => { this._pass = true; el.click(); }, 420); };
-    const navX = {}; for (let k = 0; k < 5; k++) { navX['go' + k] = navGo(k); navX['navFg' + k] = k === nav ? '#000' : '#C08E58'; }
-    navX.navPos = 'calc(' + (nav * 20 + 10) + '% - 21px)';
     const h24 = this.props.clock === '24';
     const fmt = (t) => { if (h24) return [t, '']; let [h, m] = t.split(':').map(Number); const ap = h < 12 ? 'ص' : 'م'; h = h % 12 || 12; return [h + ':' + String(m).padStart(2, '0'), ap]; };
     const prayers = P.map((p) => { const on = p[0] === key, diff = at(p[2]) - now, [time, ap] = fmt(p[2]);
@@ -150,7 +146,7 @@ class Component extends DCLogic {
     const sunan = L.map((l) => ({ label: l[1], hint: l[2], bg: d[l[0]] ? '#0F0904' : 'transparent', fg: d[l[0]] ? '#8E6334' : '#C08E58', box: d[l[0]] ? '#C08E58' : '#5A3A1C', fill: d[l[0]] ? '#C08E58' : 'transparent', tick: d[l[0]] ? 1 : 0, toggle: () => this.setState({ done: Object.assign({}, d, { [l[0]]: !d[l[0]] }) }) }));
     const morning = ['fajr', 'shuruq', 'dhuhr'].includes(key);
     const season = this.props.season && this.props.season !== 'auto' ? this.props.season : this.season(now);
-    return { ...navX, sc, sceneKey: key, prayers, factLabel: Component.FACT_LABEL[season], fact: Component.FACTS[season][this.state.fact % Component.FACTS[season].length], nextFact: () => this.setState({ fact: this.state.fact + 1 }), friday, sunan, fridayDone: L.filter((l) => d[l[0]]).length, isMorningSet: morning, isEveningSet: !morning, adhkarLabel: morning ? 'أذكار الصباح' : 'أذكار المساء' };
+    return { sc, sceneKey: key, prayers, factLabel: Component.FACT_LABEL[season], fact: Component.FACTS[season][this.state.fact % Component.FACTS[season].length], nextFact: () => this.setState({ fact: this.state.fact + 1 }), friday, sunan, fridayDone: L.filter((l) => d[l[0]]).length, isMorningSet: morning, isEveningSet: !morning, adhkarLabel: morning ? 'أذكار الصباح' : 'أذكار المساء' };
   }
 }
 </script>

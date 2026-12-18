@@ -16,11 +16,18 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavi
 #app{width:390px;position:relative;margin:0 auto}
 *{scrollbar-width:none}*::-webkit-scrollbar{display:none}
 #app > div{height:var(--h,844px) !important}
+/* press feedback: buttons dim a little, round counters sink a little */
+button,a,[role=button]{transition:opacity .18s ease,transform .18s cubic-bezier(.2,.8,.2,1)}
+button:active,a:active,[role=button]:active{opacity:.72;transition-duration:0s}
+button[aria-label="عدّ"]:active{opacity:1;transform:scale(.97)}
+nav a:active{opacity:1}
+@media (prefers-reduced-motion: reduce){button,a,[role=button]{transition:none}button[aria-label="عدّ"]:active{transform:none}}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script src="runtime.js"></script>
-<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
+<script>document.addEventListener('touchstart', () => {}, { passive: true }); // lets iPhone show the press feedback
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
 </body>
 </html>

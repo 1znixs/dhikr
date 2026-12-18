@@ -253,14 +253,45 @@ function render() {
   }
 }
 
+// which bottom-bar tab is lit now (-1 when the bar shows none, like Settings)
+function navIndex() {
+  return [...app.querySelectorAll('nav a')].findIndex((a) => a.dataset.on === '1');
+}
+
+// new tab: the gold circle glides over from the old tab and the content fades up softly.
+// Only transform and opacity move, so the phone's GPU does the work and it stays at full frame rate.
+function enter(navFrom) {
+  const root = app.firstChild;
+  if (!root || !root.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const ease = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+  [...root.children].forEach((el) => {
+    if (el.querySelector('nav')) return;
+    el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: ease });
+  });
+  const navTo = navIndex(), pill = root.querySelector('[data-pill]');
+  if (!pill || navFrom < 0 || navTo < 0 || navFrom === navTo) return;
+  const dx = (navTo - navFrom) * pill.parentNode.offsetWidth / 5; // right-to-left bar: a higher tab sits further left
+  const icon = app.querySelectorAll('nav a')[navTo].firstElementChild;
+  const black = icon.style.color;
+  icon.style.color = '#C08E58'; // gold until the circle arrives, then black on gold
+  pill.animate([
+    { transform: `translateX(${dx}px)` },
+    { transform: `translateX(${dx * 0.5}px) scale(1.12, 0.92)` },
+    { transform: 'none' }
+  ], { duration: 320, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' });
+  setTimeout(() => { icon.style.color = black; }, 180);
+}
+
 function go(name, fromHistory) {
   if (!defs[name]) name = 'Home';
   if (!defs[name]) return showError();
   const from = current;
+  const navFrom = navIndex();
   current = name;
   if (screens[name]) { screens[name].__kids = []; HOOKS[name]?.init?.(screens[name]); }
   app.textContent = '';
   render();
+  if (from !== name) enter(navFrom);
   if (fromHistory) return;
   // Android back button: other tabs sit one step above Home, so back returns to Home
   if (name === 'Home') { if (history.state && history.state.dc) history.back(); else history.replaceState(null, '', '#Home'); }
