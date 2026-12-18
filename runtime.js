@@ -175,25 +175,44 @@ function shade(hex, t) {
   else l = t.l + (p.l - BASE.l) * (1 - t.l) / (1 - BASE.l);
   return toHex(h, s, clamp01(l));
 }
+// light mode (Settings › المظهر): the same names, drawn as warm paper with brown ink
+const LIGHT = {
+  '000000': 'F6F1E8', '070604': 'EFE7DA', '070402': 'EFE7DA', '0B0704': 'F0E8DB', '0B0907': 'EFE8DD', '0F0904': 'ECE2D2',
+  '140C05': 'E9DDCB', '1A1008': 'E3D6C3', '1A150D': 'E3D6C3', '24170B': 'DCCCB5', '3D2612': 'CDB698', '5A3A1C': 'B89B78',
+  '6B4A2A': 'A88A68', '8E6334': '9A7A58', 'A8743F': '85623C', 'B98A57': '7E5630', 'C08E58': '7A5226', 'E9B27A': '6A4218',
+  'F0A55A': '8A5A22', 'F2E6D8': '2B1E12', 'FFE8CC': '3A2818', '000': 'F6F1E8'
+};
+// light shades keep their lightness; only the hue and saturation follow the chosen main color
+function tint(hex, t) {
+  const p = toHsl(hex), h = (t.h + p.h - BASE.h + 360) % 360, s = clamp01(BASE.s ? p.s * t.s / BASE.s : t.s);
+  return toHex(h, s, p.l);
+}
 let themeMap = null, themeKey = '';
 const RGBA_GOLD = /rgba\(\s*192\s*,\s*142\s*,\s*88\s*,/g;
-function setTheme(t) {
-  const key = t ? [t.h, t.s, t.l].join() : '';
+function setTheme(t, light) {
+  const key = (t ? [t.h, t.s, t.l].join() : '') + (light ? ':light' : '');
   if (key === themeKey) return false;
   themeKey = key;
-  if (!t || (Math.abs(t.h - BASE.h) < 0.5 && Math.abs(t.s - BASE.s) < 0.005 && Math.abs(t.l - BASE.l) < 0.005)) { themeMap = null; }
-  else {
+  const plain = !t || (Math.abs(t.h - BASE.h) < 0.5 && Math.abs(t.s - BASE.s) < 0.005 && Math.abs(t.l - BASE.l) < 0.005);
+  if (plain && !light) { themeMap = null; }
+  else if (light) {
+    themeMap = {};
+    Object.keys(LIGHT).forEach((c) => { themeMap[c] = plain ? '#' + LIGHT[c] : tint(LIGHT[c].length === 3 ? 'F6F1E8' : LIGHT[c], t); });
+  } else {
     themeMap = {};
     THEMED.forEach((c) => { themeMap[c] = shade(c, t); });
-    const n = parseInt(themeMap.C08E58.slice(1), 16);
-    themeMap.rgba = 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',';
   }
+  if (themeMap) { const n = parseInt(themeMap.C08E58.slice(1), 16); themeMap.rgba = 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ','; }
+  const page = light ? themeMap['000000'] : '#000000';
+  window.dcPage = page;
+  document.documentElement.style.background = document.body.style.background = page;
+  const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = page;
   // CSS rules from the screens' <helmet> (link hover, placeholders) follow the theme too
   document.querySelectorAll('style[data-dc-css]').forEach((st) => { st.textContent = recolor(st.dataset.dcCss); });
   return true;
 }
 const recolor = (str) => !themeMap ? str : str
-  .replace(/#([0-9A-Fa-f]{6})\b/g, (m, c) => themeMap[c.toUpperCase()] || m)
+  .replace(/#([0-9A-Fa-f]{6}|000)\b/g, (m, c) => themeMap[c.toUpperCase()] || m)
   .replace(RGBA_GOLD, () => themeMap.rgba);
 function look(scope, expr) {
   expr = expr.trim();
@@ -296,7 +315,7 @@ function showError() {
 
 function paint() {
   fontScale = (Number(setting('size', 100)) || 100) / 100;
-  setTheme(setting('theme', null));
+  setTheme(setting('theme', null), setting('light', false));
   if (!screens[current]) screens[current] = Object.assign(instantiate(current, {}, true), { __name: current });
   const inst = screens[current];
   if (HOOKS[current]?.props) inst.props = HOOKS[current].props();

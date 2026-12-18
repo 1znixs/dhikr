@@ -71,6 +71,14 @@ button{font:inherit}
   </div>
 
   <div style="display: flex; justify-content: space-between; align-items: center; border: 1px solid #24170B; border-radius: 20px; padding: 10px 16px">
+    <span style="font-size: 17px">المظهر</span>
+    <span style="display: flex; background: #0B0704; border: 1px solid #3D2612; border-radius: 999px; padding: 3px">
+      <button onClick="{{ setLight }}" aria-pressed="{{ isLight }}" style="border: none; border-radius: 999px; min-width: 64px; min-height: 44px; padding: 0 14px; cursor: pointer; font-size: 14px; background: {{ bgLight }}; color: {{ fgLight }}; transition: background 0.2s">فاتح</button>
+      <button onClick="{{ setDark }}" aria-pressed="{{ isDark }}" style="border: none; border-radius: 999px; min-width: 64px; min-height: 44px; padding: 0 14px; cursor: pointer; font-size: 14px; background: {{ bgDark }}; color: {{ fgDark }}; transition: background 0.2s">داكن</button>
+    </span>
+  </div>
+
+  <div style="display: flex; justify-content: space-between; align-items: center; border: 1px solid #24170B; border-radius: 20px; padding: 10px 16px">
     <span style="font-size: 17px">نظام الوقت</span>
     <span style="display: flex; background: #0B0704; border: 1px solid #3D2612; border-radius: 999px; padding: 3px">
       <button onClick="{{ set24 }}" style="border: none; border-radius: 999px; min-width: 64px; min-height: 44px; cursor: pointer; font-size: 14px; background: {{ bg24 }}; color: {{ fg24 }}; transition: background 0.2s"><span style="font-family: 'Chakra Petch', sans-serif; font-size: 17px">24</span></button>
@@ -128,6 +136,9 @@ class Component extends DCLogic {
       size: this.state.size, minO: this.state.size <= 90 ? 0.35 : 1, maxO: this.state.size >= 130 ? 0.35 : 1,
       bg24: this.state.h24 ? '#C08E58' : 'transparent', fg24: this.state.h24 ? '#000' : '#A8743F', bg12: this.state.h24 ? 'transparent' : '#C08E58', fg12: this.state.h24 ? '#A8743F' : '#000',
       set24: () => this.setState({ h24: true }), set12: () => this.setState({ h24: false }),
+      isLight: this.state.light ? 'true' : 'false', isDark: this.state.light ? 'false' : 'true',
+      bgLight: this.state.light ? '#C08E58' : 'transparent', fgLight: this.state.light ? '#000' : '#A8743F', bgDark: this.state.light ? 'transparent' : '#C08E58', fgDark: this.state.light ? '#A8743F' : '#000',
+      setLight: () => this.setState({ light: true }), setDark: () => this.setState({ light: false }),
       smaller: () => this.setState({ size: Math.max(90, this.state.size - 10) }),
       bigger: () => this.setState({ size: Math.min(130, this.state.size + 10) }),
       // first tap asks, second tap clears today's adhkar, tasbih counts and Friday ticks
