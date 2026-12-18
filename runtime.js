@@ -499,6 +499,24 @@ document.addEventListener('pointerdown', pressIn, true);
 ['pointerup', 'pointercancel', 'dragstart'].forEach((t) => document.addEventListener(t, pressOut, true));
 document.addEventListener('scroll', pressOut, true);
 
+// ---------- counter rewards (Adhkar, Tasbih) ----------
+// each tap the number ticks up; reaching the target sends one thin gold ring out from the counter
+// and lifts the number, a quiet "done" you can see without looking at the count. Transform and opacity only.
+window.dcReward = (kind) => {
+  if (REDUCED()) return;
+  requestAnimationFrame(() => {
+    const ring = app.querySelector('button[aria-label="عدّ"] .ring');
+    if (!ring || !ring.animate) return;
+    const num = ring.querySelector('.num'), rip = ring.querySelector('.ripple');
+    if (kind === 'full') {
+      if (rip) rip.animate([{ opacity: 0.75, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.32)' }], { duration: 700, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' });
+      if (num) num.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.16)', offset: 0.35 }, { transform: 'scale(1)' }], { duration: 520, easing: 'cubic-bezier(0.3, 0.7, 0.4, 1)' });
+    } else if (num) {
+      num.animate([{ transform: 'translateY(5px)', opacity: 0.55 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+    }
+  });
+};
+
 // Settings › "reset today's progress"
 window.dcResetToday = () => {
   Object.keys(DAILY).forEach((name) => {
