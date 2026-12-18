@@ -107,6 +107,7 @@ button{font:inherit}
     </span>
   </div>
 
+  <button onClick="{{ tour }}" style="margin-top: 4px; border: 1px solid #3D2612; border-radius: 18px; background: none; color: #C08E58; padding: 14px; min-height: 48px; font-size: 14px; cursor: pointer">جولة التعريف</button>
   <button onClick="{{ resetToday }}" style="margin-top: 4px; border: 1px solid #3D2612; border-radius: 18px; background: {{ resetBg }}; color: {{ resetFg }}; padding: 14px; min-height: 48px; font-size: 14px; cursor: pointer; transition: background 0.2s">{{ resetLabel }}</button>
   </div>
   <div style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 20"><dc-import name="Nav" active="0" hint-size="390px,80px"></dc-import></div>
@@ -152,6 +153,7 @@ class Component extends DCLogic {
       bgLight: this.state.light ? '#C08E58' : 'transparent', fgLight: this.state.light ? '#000' : '#A8743F', bgDark: this.state.light ? 'transparent' : '#C08E58', fgDark: this.state.light ? '#A8743F' : '#000',
       setLight: () => this.setState({ light: true }), setDark: () => this.setState({ light: false }),
       smaller: () => this.setState({ size: Math.max(90, this.state.size - 10) }),
+      tour: () => { if (window.dcTour) window.dcTour(); },
       bigger: () => this.setState({ size: Math.min(130, this.state.size + 10) }),
       ui: this.state.ui || 100, uiMinO: (this.state.ui || 100) <= 100 ? 0.35 : 1, uiMaxO: (this.state.ui || 100) >= 120 ? 0.35 : 1,
       uiSmaller: () => this.setState({ ui: Math.max(100, (this.state.ui || 100) - 10) }),
