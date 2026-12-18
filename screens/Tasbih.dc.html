@@ -138,6 +138,8 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
+  // Android back and a second tap on the Tasbih tab return from a counter to the list
+  back() { if (!this.state.open) return false; this.setState({ open: null }); return true; }
   static DEF = [
     { id: 'subhan', ar: 'سُبْحَانَ اللهِ', t: 33 },
     { id: 'hamd', ar: 'الحَمْدُ لِلَّهِ', t: 33 },

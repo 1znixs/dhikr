@@ -38,7 +38,8 @@ class Component extends DCLogic {
   renderVals() {
     // the tab opens at once; the app shell slides the circle over from the old tab (see runtime.js)
     const nav = Number(this.props.active || 0);
-    const go = (k) => (e) => { if (k === nav) e.preventDefault(); };
+    // tapping the tab you are already on: the app shell decides (Dua and Tasbih go back to their list)
+    const go = (k) => (e) => { if (k === nav) { e.preventDefault(); if (window.dcRetap) window.dcRetap(); } };
     const v = { pillO: nav < 0 ? 0 : 1, navPos: 'calc(' + (nav * 20 + 10) + '% - 22px)' };
     for (let k = 0; k < 5; k++) {
       v['go' + k] = go(k);

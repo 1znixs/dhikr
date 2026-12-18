@@ -366,6 +366,18 @@ document.addEventListener('click', (e) => {
   go(a.getAttribute('href').replace('.dc.html', ''));
 });
 
+// tapping the active tab again: Dua and Tasbih return to their list, and the circle gives a small pulse
+const RETAP = ['Dua', 'Tasbih'];
+window.dcRetap = () => {
+  if (!RETAP.includes(current)) return;
+  const inst = screens[current];
+  if (inst && inst.back) inst.back();
+  const pill = app.firstChild && app.firstChild.querySelector('[data-pill]');
+  if (pill && pill.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    pill.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)', offset: 0.35 }, { transform: 'scale(1)' }], { duration: 340, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+  }
+};
+
 // Settings › "reset today's progress"
 window.dcResetToday = () => {
   Object.keys(DAILY).forEach((name) => {
