@@ -106,7 +106,7 @@ const HOOKS = {
   Home: {
     props: () => ({ clock: setting('h24', false) ? '24' : '12', friday: new Date().getDay() === 5, times: todayTimes() }),
   },
-  Dua: { init: (inst) => { inst.state.open = null; } },   // the tab always opens on the grid
+  Dua: { init: (inst) => { Object.assign(inst.state, { open: null, q: '' }); } },   // the tab always opens on the grid, search cleared
   Main: {
     init: (inst) => { const m = isMorningNow(); if (inst.state.morning !== m) Object.assign(inst.state, { morning: m, i: 0, count: 0, done: false }); }
   }
