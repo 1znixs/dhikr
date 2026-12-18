@@ -19,9 +19,11 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavi
 /* press feedback: buttons dim a little, round counters sink a little */
 button,a,[role=button]{transition:opacity .18s ease,transform .18s cubic-bezier(.2,.8,.2,1)}
 button:active,a:active,[role=button]:active{opacity:.72;transition-duration:0s}
-button[aria-label="عدّ"]:active{opacity:1;transform:scale(.97)}
+button[aria-label="عدّ"]:active{opacity:1}
+button[aria-label="عدّ"] .ring{transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+button[aria-label="عدّ"]:active .ring{transform:scale(.97);transition-duration:0s}
 nav a:active{opacity:1}
-@media (prefers-reduced-motion: reduce){button,a,[role=button]{transition:none}button[aria-label="عدّ"]:active{transform:none}}
+@media (prefers-reduced-motion: reduce){button,a,[role=button]{transition:none}button[aria-label="عدّ"]:active .ring{transform:none}}
 </style>
 </head>
 <body>

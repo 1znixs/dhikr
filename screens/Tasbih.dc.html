@@ -110,7 +110,8 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
       <p style="margin: 0; font-family: 'Amiri Quran', 'Mirza', serif; font-size: 38px; line-height: 2; text-align: center">{{ cur.ar }}</p>
     </div>
     <div style="display: flex; flex-direction: column; align-items: center; gap: 18px; padding-bottom: 16px">
-      <button onClick="{{ tap }}" aria-label="عدّ" style="position: relative; width: 224px; height: 224px; border-radius: 50%; background: #070604; border: none; padding: 0; cursor: pointer; color: #C08E58">
+      <button onClick="{{ tap }}" aria-label="عدّ" style="align-self: stretch; margin: 0 -20px; min-height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: none; border: none; padding: 12px 0; cursor: pointer; touch-action: manipulation; color: #C08E58">
+        <span class="ring" style="position: relative; width: 224px; height: 224px; border-radius: 50%; background: #070604; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
         <svg width="224" height="224" viewBox="0 0 224 224" aria-hidden="true" style="position: absolute; inset: 0; transform: rotate(-90deg)">
           <circle cx="112" cy="112" r="100" fill="none" stroke="#24170B" stroke-width="6"></circle>
           <circle cx="112" cy="112" r="100" fill="none" stroke="#C08E58" stroke-width="6" stroke-linecap="round" stroke-dasharray="628.32" stroke-dashoffset="{{ cur.bigOff }}" style="transition: stroke-dashoffset 0.2s ease"></circle>
@@ -118,6 +119,7 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
         <span style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px">
           <span dir="ltr" style="font-family: 'Chakra Petch', sans-serif; font-size: 60px; font-weight: 300; line-height: 1">{{ cur.count }}</span>
           <span style="font-size: 14px; color: #A8743F">من <span dir="ltr" style="font-family: 'Chakra Petch', sans-serif">{{ cur.target }}</span></span>
+        </span>
         </span>
       </button>
       <button onClick="{{ reset }}" aria-label="إعادة" style="width: 44px; height: 44px; border-radius: 50%; background: none; border: 1px solid #3D2612; color: #A8743F; cursor: pointer; display: flex; align-items: center; justify-content: center">

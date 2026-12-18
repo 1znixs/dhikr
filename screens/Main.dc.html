@@ -40,7 +40,8 @@ button{font:inherit}
     </div>
 
     <div style="display: flex; flex-direction: column; align-items: center; gap: 14px">
-      <button onClick="{{ tap }}" aria-label="عدّ" style="position: relative; width: 224px; height: 224px; border-radius: 50%; background: #070604; border: none; padding: 0; cursor: pointer; color: {{accent}}">
+      <button onClick="{{ tap }}" aria-label="عدّ" style="align-self: stretch; margin: 0 -20px; min-height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: none; border: none; padding: 12px 0; cursor: pointer; touch-action: manipulation; color: {{accent}}">
+        <span class="ring" style="position: relative; width: 224px; height: 224px; border-radius: 50%; background: #070604; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
         <svg width="224" height="224" viewBox="0 0 224 224" aria-hidden="true" style="position: absolute; inset: 0; transform: rotate(-90deg)">
           <circle cx="112" cy="112" r="100" fill="none" stroke="#24170B" stroke-width="6"></circle>
           <circle cx="112" cy="112" r="100" fill="none" stroke="{{accent}}" stroke-width="6" stroke-linecap="round" stroke-dasharray="628.32" stroke-dashoffset="{{ offset }}" style="transition: stroke-dashoffset 0.2s ease"></circle>
@@ -49,8 +50,9 @@ button{font:inherit}
           <span dir="ltr" style="font-family: 'Chakra Petch', sans-serif; font-size: 60px; font-weight: 300; line-height: 1">{{ count }}</span>
           <span style="font-size: 14px; color: #A8743F">من <span dir="ltr" style="font-family: 'Chakra Petch', sans-serif">{{ item.target }}</span></span>
         </span>
+        </span>
+        <span style="display: block; padding: 0 12px; font-size: 14px; color: #A8743F; text-align: center; max-width: 330px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ nextLabel }} <span style="font-size: 17px; font-weight: 500; color: #C08E58">{{ nextText }}</span></span>
       </button>
-      <p style="margin: 0; padding: 8px 12px; font-size: 14px; color: #A8743F; text-align: center; max-width: 330px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ nextLabel }} <span style="font-size: 17px; font-weight: 500; color: #C08E58">{{ nextText }}</span></p>
     </div>
   </sc-if>
 
