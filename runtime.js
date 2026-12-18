@@ -258,7 +258,7 @@ function navIndex() {
   return [...app.querySelectorAll('nav a')].findIndex((a) => a.dataset.on === '1');
 }
 
-// new tab: the gold circle glides over from the old tab and the content fades up softly.
+// new tab: it opens at once, then the gold circle travels over from the old tab and the content fades up softly.
 // Only transform and opacity move, so the phone's GPU does the work and it stays at full frame rate.
 function enter(navFrom) {
   const root = app.firstChild;
@@ -274,12 +274,15 @@ function enter(navFrom) {
   const icon = app.querySelectorAll('nav a')[navTo].firstElementChild;
   const black = icon.style.color;
   icon.style.color = '#C08E58'; // gold until the circle arrives, then black on gold
-  pill.animate([
-    { transform: `translateX(${dx}px)` },
-    { transform: `translateX(${dx * 0.5}px) scale(1.12, 0.92)` },
-    { transform: 'none' }
-  ], { duration: 320, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' });
-  setTimeout(() => { icon.style.color = black; }, 180);
+  // the original motion: shrink to a dot, drop below the labels, slide across, rise, grow back
+  const x = `translateX(${dx}px)`, dot = 'translateY(42px) scale(0.22)';
+  const run = pill.animate([
+    { transform: `${x}`, easing: 'cubic-bezier(0.4, 0, 0.6, 1)' },
+    { transform: `${x} ${dot}`, offset: 0.28, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' },
+    { transform: `translateX(0px) ${dot}`, offset: 0.68, easing: 'cubic-bezier(0.34, 1.4, 0.64, 1)' },
+    { transform: 'translateX(0px)' }
+  ], { duration: 560 });
+  run.onfinish = run.oncancel = () => { icon.style.color = black; };
 }
 
 function go(name, fromHistory) {
