@@ -114,7 +114,7 @@ class Component extends DCLogic {
       colorName: preset ? preset[0] : 'لون مخصص', mapOpen: !!this.state.mapOpen, cur: hsl(t.h, t.s, t.l),
       mapBg: 'linear-gradient(to bottom, hsla(0, 0%, ' + L + ', 0), hsl(0, 0%, ' + L + ')), linear-gradient(to right, ' + hues + ')',
       mapX: (t.h / 359 * 100) + '%', mapY: ((1 - t.s) * 100) + '%',
-      lightBg: 'linear-gradient(to left, ' + hsl(t.h, t.s, 0.25) + ', ' + hsl(t.h, t.s, 1) + ')', lightX: ((1 - t.l) / 0.75 * 100) + '%', lPct: Math.round(t.l * 100),
+      lightBg: 'linear-gradient(to left, ' + [0.25, 0.5, 0.75, 1].map((l) => hsl(t.h, t.s, l)).join(', ') + ')', lightX: ((1 - t.l) / 0.75 * 100) + '%', lPct: Math.round(t.l * 100),
       mapDown: down('map', fromMap), lightDown: down('light', fromLight),
       mapMove: (e) => { if (this._drag === 'map') fromMap(e); }, lightMove: (e) => { if (this._drag === 'light') fromLight(e); },
       dragEnd: () => { this._drag = null; }
