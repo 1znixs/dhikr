@@ -315,6 +315,7 @@ function showError() {
 
 function paint() {
   fontScale = (Number(setting('size', 100)) || 100) / 100;
+  fit();
   setTheme(setting('theme', null), setting('light', false));
   if (!screens[current]) screens[current] = Object.assign(instantiate(current, {}, true), { __name: current });
   const inst = screens[current];
@@ -394,10 +395,15 @@ document.addEventListener('click', (e) => {
   go(a.getAttribute('href').replace('.dc.html', ''));
 });
 
-// tapping the active tab again: Dua and Tasbih return to their list, and the circle gives a small pulse
+// tapping the active tab again: Settings goes back to Home, Home scrolls to the top,
+// Dua and Tasbih return to their list, and the circle gives a small pulse
 const RETAP = ['Dua', 'Tasbih'];
 window.dcRetap = () => {
-  if (!RETAP.includes(current)) return;
+  if (current === 'Settings') return go('Home');
+  if (current === 'Home') {
+    const box = [...app.querySelectorAll('div')].find((d) => d.scrollHeight > d.clientHeight + 1 && getComputedStyle(d).overflowY === 'auto');
+    if (box) box.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  } else if (!RETAP.includes(current)) return;
   const inst = screens[current];
   if (inst && inst.back) inst.back();
   const pill = app.firstChild && app.firstChild.querySelector('[data-pill]');
@@ -435,11 +441,15 @@ function checkClock() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkClock(); });
 
 // phone: fill the width. Landscape and desktop: fit the height and centre the app.
+// Settings › حجم الواجهة zooms the whole app (icons, buttons, text); the layout gets narrower to fit the screen.
 function fit() {
   const w = window.innerWidth, h = window.innerHeight;
+  const ui = Math.max(1, Math.min(1.2, (Number(setting('ui', 100)) || 100) / 100));
   let z = w / 390;
   if (w > h) z = Math.min(z, h / 740);
+  z *= ui;
   app.style.zoom = z;
+  app.style.width = Math.round(390 / ui) + 'px';
   app.style.setProperty('--h', Math.round(h / z) + 'px');
 }
 window.addEventListener('resize', fit);

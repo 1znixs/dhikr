@@ -19,7 +19,10 @@ button{font:inherit}
 </helmet>
 <div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; background: #000000; color: #C08E58; font-family: 'Changa', system-ui, sans-serif; display: flex; flex-direction: column; padding: 52px 0 80px; position: relative">
   <div class="set" style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 14px; padding: 0 20px 16px">
-  <h1 style="margin: 0; font-size: 26px; font-weight: 600; color: #C08E58">الإعدادات</h1>
+  <div style="display: flex; align-items: center; gap: 4px; margin-right: -12px">
+    <a href="Home.dc.html" aria-label="رجوع" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #C08E58; flex-shrink: 0"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a>
+    <h1 style="margin: 0; font-size: 26px; font-weight: 600; color: #C08E58">الإعدادات</h1>
+  </div>
 
   <div style="display: flex; flex-direction: column; border: 1px solid #24170B; border-radius: 20px; overflow: hidden">
     <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #24170B">
@@ -87,22 +90,31 @@ button{font:inherit}
   </div>
 
   <div style="display: flex; justify-content: space-between; align-items: center; border: 1px solid #24170B; border-radius: 20px; padding: 10px 16px">
-    <span style="display: flex; flex-direction: column"><span style="font-size: 17px">حجم الخط</span><span style="font-size: 12px; color: #A8743F">لكل النصوص في التطبيق</span></span>
+    <span style="display: flex; flex-direction: column"><span style="font-size: 17px; white-space: nowrap">حجم الخط</span><span style="font-size: 12px; color: #A8743F">لكل النصوص في التطبيق</span></span>
     <span style="display: flex; align-items: center; gap: 10px">
       <button onClick="{{ smaller }}" aria-label="تصغير" style="opacity: {{ minO }}; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #3D2612; background: none; color: #C08E58; cursor: pointer; font-size: 20px">−</button>
-      <span dir="ltr" style="font-family: 'Chakra Petch', sans-serif; font-size: 17px; min-width: 52px; text-align: center">{{ size }}%</span>
+      <span dir="ltr" style="font-family: 'Chakra Petch', sans-serif; font-size: 17px; min-width: 44px; text-align: center">{{ size }}%</span>
       <button onClick="{{ bigger }}" aria-label="تكبير" style="opacity: {{ maxO }}; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #3D2612; background: none; color: #C08E58; cursor: pointer; font-size: 20px">+</button>
+    </span>
+  </div>
+
+  <div style="display: flex; justify-content: space-between; align-items: center; border: 1px solid #24170B; border-radius: 20px; padding: 10px 16px">
+    <span style="display: flex; flex-direction: column"><span style="font-size: 17px; white-space: nowrap">حجم الواجهة</span><span style="font-size: 12px; color: #A8743F">الأيقونات والأزرار وكل شيء</span></span>
+    <span style="display: flex; align-items: center; gap: 10px">
+      <button onClick="{{ uiSmaller }}" aria-label="تصغير الواجهة" style="opacity: {{ uiMinO }}; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #3D2612; background: none; color: #C08E58; cursor: pointer; font-size: 20px">−</button>
+      <span dir="ltr" style="font-family: 'Chakra Petch', sans-serif; font-size: 17px; min-width: 44px; text-align: center">{{ ui }}%</span>
+      <button onClick="{{ uiBigger }}" aria-label="تكبير الواجهة" style="opacity: {{ uiMaxO }}; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #3D2612; background: none; color: #C08E58; cursor: pointer; font-size: 20px">+</button>
     </span>
   </div>
 
   <button onClick="{{ resetToday }}" style="margin-top: 4px; border: 1px solid #3D2612; border-radius: 18px; background: {{ resetBg }}; color: {{ resetFg }}; padding: 14px; min-height: 48px; font-size: 14px; cursor: pointer; transition: background 0.2s">{{ resetLabel }}</button>
   </div>
-  <div style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 20"><dc-import name="Nav" active="-1" hint-size="390px,80px"></dc-import></div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 20"><dc-import name="Nav" active="0" hint-size="390px,80px"></dc-import></div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { on: { fri: true, adhkar: true, vib: true, kahf: true }, size: 100, h24: false }; }
+  constructor(props) { super(props); this.state = { on: { fri: true, adhkar: true, vib: true, kahf: true }, size: 100, ui: 100, h24: false }; }
   // calm presets, picked like the Quran pin colors; the last circle opens the full color map
   static PRESETS = [['ذهبي', 31, 0.45, 0.55], ['رملي', 40, 0.3, 0.6], ['زيتوني', 105, 0.17, 0.58], ['فيروزي', 176, 0.25, 0.55], ['أزرق هادئ', 214, 0.35, 0.63], ['بنفسجي', 258, 0.3, 0.66], ['وردي', 348, 0.32, 0.66]];
   theme() { return this.state.theme || { h: 31, s: 0.45, l: 0.55 }; }
@@ -141,6 +153,9 @@ class Component extends DCLogic {
       setLight: () => this.setState({ light: true }), setDark: () => this.setState({ light: false }),
       smaller: () => this.setState({ size: Math.max(90, this.state.size - 10) }),
       bigger: () => this.setState({ size: Math.min(130, this.state.size + 10) }),
+      ui: this.state.ui || 100, uiMinO: (this.state.ui || 100) <= 100 ? 0.35 : 1, uiMaxO: (this.state.ui || 100) >= 120 ? 0.35 : 1,
+      uiSmaller: () => this.setState({ ui: Math.max(100, (this.state.ui || 100) - 10) }),
+      uiBigger: () => this.setState({ ui: Math.min(120, (this.state.ui || 100) + 10) }),
       // first tap asks, second tap clears today's adhkar, tasbih counts and Friday ticks
       resetLabel: this.state.resetDone ? 'تمت إعادة الضبط' : this.state.confirmReset ? 'اضغط مرة أخرى للتأكيد' : 'إعادة ضبط تقدم اليوم',
       resetBg: this.state.confirmReset ? '#3A1410' : 'none', resetFg: this.state.confirmReset ? '#F0A090' : '#A8743F',
