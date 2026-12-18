@@ -92,7 +92,7 @@ const pad = (n) => String(n).padStart(2, '0');
 
 // ---------- per-screen hooks ----------
 const DAILY = { Main: ['i', 'count', 'done'], Home: ['done'], Tasbih: ['counts'] };
-const TRANSIENT = ['hold', 'pick', 'menu', 'confirmDel', 'editing', 'nav', 'scene', 'view', 'q', 'adding', 'draft', 'upto', 'vis', 'open', 't', 'undo', 'confirmReset', 'resetDone', 'moving', 'visA'];
+const TRANSIENT = ['hold', 'pick', 'menu', 'confirmDel', 'editing', 'nav', 'scene', 'view', 'q', 'adding', 'draft', 'upto', 'vis', 'open', 't', 'undo', 'confirmReset', 'resetDone', 'moving', 'visA', 'mapOpen'];
 const HOOKS = {
   Home: {
     props: () => ({ clock: setting('h24', false) ? '24' : '12', friday: new Date().getDay() === 5, times: todayTimes() }),
@@ -138,6 +138,54 @@ function instantiate(name, props, persist) {
 const ONE = /^\s*\{\{([^}]+)\}\}\s*$/;
 const HTML_NS = 'http://www.w3.org/1999/xhtml';
 let fontScale = 1;
+// ---------- main color (Settings › اللون الرئيسي) ----------
+// The app's warm gold family is rewritten to the chosen color. Each shade keeps its place
+// relative to the gold (#C08E58): same hue offset, scaled saturation, and lightness that
+// follows the chosen darkness for the bright shades while the near-black shades stay dark.
+// Prayer-scene skies and Quran pin colors are not in the list, so they keep their own colors.
+const BASE = { h: 31, s: 0.45, l: 0.55 };
+const THEMED = ['C08E58', 'A8743F', '3D2612', '24170B', '8E6334', '0B0704', 'F0A55A', '6B4A2A', '1A1008', '140C05', 'E9B27A', '5A3A1C', 'B98A57', '0F0904', '070604', 'F2E6D8', 'FFE8CC'];
+const toHsl = (hex) => {
+  const n = parseInt(hex, 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  if (!d) return { h: 0, s: 0, l };
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: (h * 60 + 360) % 360, s, l };
+};
+const toHex = (h, s, l) => {
+  const k = (n) => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+  const f = (n) => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1))));
+  return '#' + [0, 8, 4].map((n) => f(n).toString(16).padStart(2, '0')).join('').toUpperCase();
+};
+const clamp01 = (x) => Math.max(0, Math.min(1, x));
+function shade(hex, t) {
+  const p = toHsl(hex), h = (t.h + p.h - BASE.h + 360) % 360, s = clamp01(BASE.s ? p.s * t.s / BASE.s : t.s);
+  let l;
+  if (p.l <= BASE.l) { const w = p.l / BASE.l; l = p.l * (1 - w) + p.l * (t.l / BASE.l) * w; }
+  else l = t.l + (p.l - BASE.l) * (1 - t.l) / (1 - BASE.l);
+  return toHex(h, s, clamp01(l));
+}
+let themeMap = null, themeKey = '';
+const RGBA_GOLD = /rgba\(\s*192\s*,\s*142\s*,\s*88\s*,/g;
+function setTheme(t) {
+  const key = t ? [t.h, t.s, t.l].join() : '';
+  if (key === themeKey) return false;
+  themeKey = key;
+  if (!t || (Math.abs(t.h - BASE.h) < 0.5 && Math.abs(t.s - BASE.s) < 0.005 && Math.abs(t.l - BASE.l) < 0.005)) { themeMap = null; }
+  else {
+    themeMap = {};
+    THEMED.forEach((c) => { themeMap[c] = shade(c, t); });
+    const n = parseInt(themeMap.C08E58.slice(1), 16);
+    themeMap.rgba = 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',';
+  }
+  // CSS rules from the screens' <helmet> (link hover, placeholders) follow the theme too
+  document.querySelectorAll('style[data-dc-css]').forEach((st) => { st.textContent = recolor(st.dataset.dcCss); });
+  return true;
+}
+const recolor = (str) => !themeMap ? str : str
+  .replace(/#([0-9A-Fa-f]{6})\b/g, (m, c) => themeMap[c.toUpperCase()] || m)
+  .replace(RGBA_GOLD, () => themeMap.rgba);
 function look(scope, expr) {
   expr = expr.trim();
   if (expr === 'true') return true; if (expr === 'false') return false; if (expr === 'null') return null;
@@ -182,6 +230,7 @@ function build(node, scope, ctx, out) {
     if (a.name.startsWith('hint-')) continue;
     let v = evalAttr(scope, a.value);
     if (v === false || v == null) continue;
+    if (themeMap && !ctx.raw && typeof v === 'string' && /#|rgba/.test(v)) v = recolor(v);
     if (a.name === 'style' && fontScale !== 1 && node.namespaceURI === HTML_NS) v = String(v).replace(/font-size:\s*([\d.]+)px/g, (_, n) => 'font-size: ' + (Math.round(n * fontScale * 10) / 10) + 'px');
     el.setAttribute(a.name, v === true ? '' : String(v));
   }
@@ -194,7 +243,7 @@ function build(node, scope, ctx, out) {
 function renderInstance(inst, name) {
   let vals = inst.renderVals();
   if (HOOKS[name]?.vals) vals = HOOKS[name].vals(vals);
-  const ctx = { inst, k: 0 };
+  const ctx = { inst, k: 0, raw: name === 'Scene' };   // the sky keeps its own colors
   const out = [];
   build(defs[name].root, Object.assign(Object.create(null), vals), ctx, out);
   return out[0];
@@ -238,6 +287,7 @@ function showError() {
 
 function paint() {
   fontScale = (Number(setting('size', 100)) || 100) / 100;
+  setTheme(setting('theme', null));
   if (!screens[current]) screens[current] = Object.assign(instantiate(current, {}, true), { __name: current });
   const inst = screens[current];
   if (HOOKS[current]?.props) inst.props = HOOKS[current].props();
@@ -273,7 +323,7 @@ function enter(navFrom) {
   const dx = (navTo - navFrom) * pill.parentNode.offsetWidth / 5; // right-to-left bar: a higher tab sits further left
   const icon = app.querySelectorAll('nav a')[navTo].firstElementChild;
   const black = icon.style.color;
-  icon.style.color = '#C08E58'; // gold until the circle arrives, then black on gold
+  icon.style.color = recolor('#C08E58'); // main color until the circle arrives, then black on it
   // the original motion: shrink to a dot, drop below the labels, slide across, rise, grow back
   const x = `translateX(${dx}px)`, dot = 'translateY(42px) scale(0.22)';
   const run = pill.animate([
@@ -363,7 +413,10 @@ async function load(name) {
   const helmet = xdc.querySelector('helmet');
   if (helmet) [...helmet.children].forEach((c) => {
     const key = c.outerHTML;
-    if (![...document.head.children].some((h) => h.outerHTML === key)) document.head.appendChild(document.importNode(c, true));
+    if ([...document.head.children].some((h) => h.outerHTML === key || h.dataset.dcKey === key)) return;
+    const el = document.importNode(c, true);
+    if (el.localName === 'style') { el.dataset.dcKey = key; el.dataset.dcCss = el.textContent; el.textContent = recolor(el.textContent); }
+    document.head.appendChild(el);
   });
   const root = [...xdc.children].find((c) => c.localName !== 'helmet');
   const code = doc.querySelector('script[data-dc-script]').textContent;
