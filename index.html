@@ -17,14 +17,12 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavi
 *{scrollbar-width:none}*::-webkit-scrollbar{display:none}
 #app > div{height:var(--h,844px) !important}
 #app div[style*="width: 390px"]{width:100% !important}
-/* press feedback: buttons dim a little, round counters sink a little */
-button,a,[role=button]{transition:opacity .18s ease,transform .18s cubic-bezier(.2,.8,.2,1)}
-button:active,a:active,[role=button]:active{opacity:.72;transition-duration:0s}
-button[aria-label="عدّ"]:active{opacity:1}
-button[aria-label="عدّ"] .ring{transition:transform .18s cubic-bezier(.2,.8,.2,1)}
-button[aria-label="عدّ"]:active .ring{transform:scale(.97);transition-duration:0s}
-nav a:active{opacity:1}
-@media (prefers-reduced-motion: reduce){button,a,[role=button]{transition:none}button[aria-label="عدّ"]:active .ring{transform:none}}
+/* press feedback: buttons sink and spring back (runtime.js); the round counters sink a bit deeper */
+button[aria-label="عدّ"] .ring{transition:transform .42s cubic-bezier(.34,1.56,.64,1)}
+button[aria-label="عدّ"]:active .ring{transform:scale(.95);transition:transform .09s ease-out}
+/* during a page slide nothing shows outside the app (desktop, landscape) */
+#app.sliding{overflow:hidden}
+@media (prefers-reduced-motion: reduce){button[aria-label="عدّ"] .ring{transition:none}button[aria-label="عدّ"]:active .ring{transform:none}}
 </style>
 </head>
 <body>

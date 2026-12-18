@@ -42,8 +42,8 @@ button{font:inherit}
           <span style="font-size: 17px">{{ t.label }}</span>
           <span style="font-size: 12px; color: #A8743F">{{ t.hint }}</span>
         </span>
-        <span style="width: 44px; height: 26px; border-radius: 13px; background: {{ t.track }}; position: relative; flex-shrink: 0; transition: background 0.2s">
-          <span style="position: absolute; top: 3px; right: {{ t.knob }}; width: 20px; height: 20px; border-radius: 50%; background: {{ t.dot }}; transition: right 0.2s ease"></span>
+        <span style="width: 44px; height: 26px; border-radius: 13px; background: {{ t.track }}; position: relative; flex-shrink: 0; transition: background 0.25s ease">
+          <span style="position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; background: {{ t.dot }}; transform: translateX({{ t.knob }}); transition: transform 0.42s cubic-bezier(.34,1.56,.64,1), background 0.25s ease"></span>
         </span>
       </button>
     </sc-for>
@@ -145,7 +145,7 @@ class Component extends DCLogic {
     const on = this.state.on;
     const L = [['fri', 'تنبيه ساعة الإجابة', 'يوم الجمعة بعد العصر'], ['kahf', 'تذكير سورة الكهف', 'صباح يوم الجمعة'], ['adhkar', 'تذكير الأذكار', 'بعد الفجر وبعد العصر'], ['vib', 'الاهتزاز عند العدّ', '']];
     return Object.assign(this.colorVals(), {
-      toggles: L.map((l) => ({ label: l[1], hint: l[2], track: on[l[0]] ? '#C08E58' : '#24170B', dot: on[l[0]] ? '#000000' : '#5A3A1C', knob: on[l[0]] ? '21px' : '3px', flip: () => this.setState({ on: Object.assign({}, on, { [l[0]]: !on[l[0]] }) }) })),
+      toggles: L.map((l) => ({ label: l[1], hint: l[2], track: on[l[0]] ? '#C08E58' : '#24170B', dot: on[l[0]] ? '#000000' : '#5A3A1C', knob: on[l[0]] ? '-18px' : '0px', flip: () => this.setState({ on: Object.assign({}, on, { [l[0]]: !on[l[0]] }) }) })),
       size: this.state.size, minO: this.state.size <= 90 ? 0.35 : 1, maxO: this.state.size >= 130 ? 0.35 : 1,
       bg24: this.state.h24 ? '#C08E58' : 'transparent', fg24: this.state.h24 ? '#000' : '#A8743F', bg12: this.state.h24 ? 'transparent' : '#C08E58', fg12: this.state.h24 ? '#A8743F' : '#000',
       set24: () => this.setState({ h24: true }), set12: () => this.setState({ h24: false }),

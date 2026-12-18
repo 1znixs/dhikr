@@ -56,8 +56,8 @@ button{font:inherit}
         </div>
         <sc-for list="{{ sunan }}" as="t" hint-placeholder-count="5">
           <button onClick="{{ t.toggle }}" style="display: flex; align-items: center; gap: 10px; background: {{ t.bg }}; border: none; border-radius: 12px; padding: 6px 8px; min-height: 40px; cursor: pointer; color: {{ t.fg }}; text-align: right">
-            <span style="width: 18px; height: 18px; border-radius: 6px; border: 1.5px solid {{ t.box }}; background: {{ t.fill }}; flex-shrink: 0; display: flex; align-items: center; justify-content: center">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3.5" opacity="{{ t.tick }}" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+            <span style="width: 18px; height: 18px; border-radius: 6px; border: 1.5px solid {{ t.box }}; background: {{ t.fill }}; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: background 0.2s ease, border-color 0.2s ease">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3.5" opacity="{{ t.tick }}" aria-hidden="true" style="transform: scale({{ t.pop }}); transition: transform 0.4s cubic-bezier(.34,1.56,.64,1), opacity 0.15s ease"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
             </span>
             <span style="flex: 1; font-size: 14px">{{ t.label }}</span>
             <span style="font-size: 12px; color: #A8743F">{{ t.hint }}</span>
@@ -145,7 +145,7 @@ class Component extends DCLogic {
         bg: now1 ? '#140C05' : 'transparent', dot: on ? '#C08E58' : 'transparent' }; });
     const L = [['kahf','قراءة سورة الكهف','110 آيات'],['salawat','الإكثار من الصلاة على النبي ﷺ','عدّاد'],['ghusl','الغسل والطيب والسواك',''],['early','التبكير إلى صلاة الجمعة',''],['dua','الدعاء في آخر ساعة بعد العصر','تنبيه']];
     const d = this.state.done;
-    const sunan = L.map((l) => ({ label: l[1], hint: l[2], bg: d[l[0]] ? '#0F0904' : 'transparent', fg: d[l[0]] ? '#8E6334' : '#C08E58', box: d[l[0]] ? '#C08E58' : '#5A3A1C', fill: d[l[0]] ? '#C08E58' : 'transparent', tick: d[l[0]] ? 1 : 0, toggle: () => this.setState({ done: Object.assign({}, d, { [l[0]]: !d[l[0]] }) }) }));
+    const sunan = L.map((l) => ({ label: l[1], hint: l[2], bg: d[l[0]] ? '#0F0904' : 'transparent', fg: d[l[0]] ? '#8E6334' : '#C08E58', box: d[l[0]] ? '#C08E58' : '#5A3A1C', fill: d[l[0]] ? '#C08E58' : 'transparent', tick: d[l[0]] ? 1 : 0, pop: d[l[0]] ? 1 : 0.3, toggle: () => this.setState({ done: Object.assign({}, d, { [l[0]]: !d[l[0]] }) }) }));
     const morning = ['fajr', 'shuruq', 'dhuhr'].includes(key);
     const season = this.props.season && this.props.season !== 'auto' ? this.props.season : this.season(now);
     return { sc, sceneKey: key, prayers, factLabel: Component.FACT_LABEL[season], fact: Component.FACTS[season][this.state.fact % Component.FACTS[season].length], nextFact: () => this.setState({ fact: this.state.fact + 1 }), friday, sunan, fridayDone: L.filter((l) => d[l[0]]).length, isMorningSet: morning, isEveningSet: !morning, adhkarLabel: morning ? 'أذكار الصباح' : 'أذكار المساء' };

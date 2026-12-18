@@ -328,10 +328,15 @@ function paint() {
 
 // if a screen can't render (usually bad saved data), forget its saved data and try once more
 function render() {
+  // a page change inside the same tab (Dua category, Quran surah list) slides like a tab switch
+  const k = pageOf(current), turn = lastPage.name === current && lastPage.k !== k ? (k > lastPage.k ? 1 : -1) : 0;
+  const g = turn ? ghost() : null;
   try { paint(); } catch (e) {
     console.error(e);
     try { localStorage.removeItem('dc:' + current); delete screens[current]; app.textContent = ''; paint(); } catch (e2) { console.error(e2); showError(); }
   }
+  lastPage = { name: current, k: pageOf(current) };
+  if (g) slide(turn, g);
 }
 
 // which bottom-bar tab is lit now (-1 when the bar shows none, like Settings)
@@ -339,17 +344,66 @@ function navIndex() {
   return [...app.querySelectorAll('nav a')].findIndex((a) => a.dataset.on === '1');
 }
 
-// new tab: it opens at once, then the gold circle travels over from the old tab and the content fades up softly.
-// Only transform and opacity move, so the phone's GPU does the work and it stays at full frame rate.
-function enter(navFrom) {
+const REDUCED = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- page slides ----------
+// A copy of the screen being left (without the bottom bar) slides out while the new one slides in
+// beside it, like turning a page. The new screen is already there and usable from the first frame,
+// and only transform moves, so the phone's GPU does the work and it stays at full frame rate.
+// In the right-to-left bar a tab further left (or a deeper page) comes in from the left.
+const SLIDE_MS = 340, SLIDE_EASE = 'cubic-bezier(0.22, 0.9, 0.24, 1)';
+let slideGhost = null;
+function dropGhost() { if (slideGhost) { slideGhost.remove(); slideGhost = null; app.classList.remove('sliding'); } }
+function ghost() {
+  dropGhost();
   const root = app.firstChild;
-  if (!root || !root.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const ease = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+  if (!root || root.nodeType !== 1 || !root.animate || REDUCED()) return null;
+  const g = root.cloneNode(true);
+  [...g.children].forEach((el) => { if (el.querySelector('nav')) el.remove(); });
+  // keep where lists were scrolled to
+  const from = root.querySelectorAll('*'), to = g.querySelectorAll('*'), scrolled = [];
+  if (from.length === to.length) from.forEach((el, i) => { if (el.scrollTop) scrolled.push([to[i], el.scrollTop]); });
+  g.removeAttribute('id');
+  g.setAttribute('aria-hidden', 'true');
+  g.style.cssText += ';position:absolute;top:0;left:0;right:0;z-index:10;pointer-events:none';
+  g.__scrolled = scrolled;
+  return g;
+}
+// dir 1: forward (comes in from the left in this right-to-left app), -1: back
+function slide(dir, g) {
+  const root = app.firstChild;
+  if (!g || !dir || !root || root.nodeType !== 1) return;
+  const w = app.offsetWidth || 390;
+  slideGhost = g;
+  app.classList.add('sliding');
+  app.appendChild(g);
+  g.__scrolled.forEach(([el, top]) => { el.scrollTop = top; });
+  const out = g.animate([{ transform: 'none' }, { transform: `translateX(${dir * w}px)` }], { duration: SLIDE_MS, easing: SLIDE_EASE });
+  out.onfinish = out.oncancel = () => { if (slideGhost === g) dropGhost(); else g.remove(); };
   [...root.children].forEach((el) => {
     if (el.querySelector('nav')) return;
-    el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: ease });
+    el.animate([{ transform: `translateX(${-dir * w}px)` }, { transform: 'none' }], { duration: SLIDE_MS, easing: SLIDE_EASE });
   });
-  const navTo = navIndex(), pill = root.querySelector('[data-pill]');
+}
+// which way a tab switch slides: by the order in the bar; Settings sits one step past Home
+function slideDir(from, to, navFrom, navTo) {
+  if (to === 'Settings') return 1;
+  if (from === 'Settings') return to === 'Home' ? -1 : (navTo > 0 ? 1 : -1);
+  if (navFrom < 0 || navTo < 0 || navFrom === navTo) return 1;
+  return navTo > navFrom ? 1 : -1;
+}
+// pages inside a tab that also slide: a Dua category, the Quran surah list
+const PAGE = { Dua: (s) => (s.open ? 1 : 0), Quran: (s) => (s.view === 'list' ? 1 : 0) };
+let lastPage = { name: null, k: 0 };
+const pageOf = (name) => { const inst = screens[name]; return inst && PAGE[name] ? PAGE[name](inst.state) : 0; };
+
+// new tab: it opens at once, slides in, and the gold circle travels over from the old tab
+function enter(navFrom, from, g) {
+  const root = app.firstChild;
+  if (!root || !root.animate || REDUCED()) return;
+  const navTo = navIndex();
+  slide(slideDir(from, current, navFrom, navTo), g);
+  const pill = root.querySelector('[data-pill]');
   if (!pill || navFrom < 0 || navTo < 0 || navFrom === navTo) return;
   const dx = (navTo - navFrom) * pill.parentNode.offsetWidth / 5; // right-to-left bar: a higher tab sits further left
   const icon = app.querySelectorAll('nav a')[navTo].firstElementChild;
@@ -371,11 +425,12 @@ function go(name, fromHistory) {
   if (!defs[name]) return showError();
   const from = current;
   const navFrom = navIndex();
+  const g = from !== name ? ghost() : null;
   current = name;
   if (screens[name]) { screens[name].__kids = []; HOOKS[name]?.init?.(screens[name]); }
   app.textContent = '';
   render();
-  if (from !== name) enter(navFrom);
+  if (from !== name) enter(navFrom, from, g);
   if (fromHistory) return;
   // Android back button: other tabs sit one step above Home, so back returns to Home
   if (name === 'Home') { if (history.state && history.state.dc) history.back(); else history.replaceState(null, '', '#Home'); }
@@ -409,10 +464,40 @@ window.dcRetap = () => {
   const inst = screens[current];
   if (inst && inst.back) inst.back();
   const pill = app.firstChild && app.firstChild.querySelector('[data-pill]');
-  if (pill && pill.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (pill && pill.animate && !REDUCED()) {
     pill.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)', offset: 0.35 }, { transform: 'scale(1)' }], { duration: 340, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
   }
 };
+
+// ---------- press feedback ----------
+// Buttons sink a little under the finger and spring back with a small bounce when let go.
+// Small buttons sink more than wide rows, so every press moves about the same few pixels.
+// The bottom bar keeps its own animation and is left out. Transform only (GPU).
+const PRESSABLE = 'button, a[href], [role=button], [role=tab]';
+let pressed = null;
+function pressIn(e) {
+  if (e.button > 0 || REDUCED()) return;
+  const el = e.target.closest && e.target.closest(PRESSABLE);
+  if (!el || el.disabled || el.closest('nav') || el.getAttribute('aria-label') === 'عدّ' || !el.animate) return;
+  const big = Math.max(el.offsetWidth, el.offsetHeight) || 44;
+  const s = 1 - Math.min(0.1, Math.max(0.02, 8 / big));
+  pressed = { el, s };
+  el.__press && el.__press.cancel();
+  el.__press = el.animate([{ transform: 'scale(1)' }, { transform: `scale(${s})` }], { duration: 110, easing: 'cubic-bezier(0.3, 0, 0.5, 1)', fill: 'forwards' });
+}
+function pressOut() {
+  if (!pressed) return;
+  const { el, s } = pressed;
+  pressed = null;
+  const from = el.__press ? getComputedStyle(el).transform : `scale(${s})`;
+  el.__press && el.__press.cancel();
+  const over = 1 + (1 - s) * 0.35;
+  el.__press = el.animate([{ transform: from === 'none' ? `scale(${s})` : from }, { transform: `scale(${over})`, offset: 0.45 }, { transform: 'scale(1)' }], { duration: 380, easing: 'cubic-bezier(0.3, 0.7, 0.4, 1)' });
+  el.__press.onfinish = () => { el.__press = null; };
+}
+document.addEventListener('pointerdown', pressIn, true);
+['pointerup', 'pointercancel', 'dragstart'].forEach((t) => document.addEventListener(t, pressOut, true));
+document.addEventListener('scroll', pressOut, true);
 
 // Settings › "reset today's progress"
 window.dcResetToday = () => {
