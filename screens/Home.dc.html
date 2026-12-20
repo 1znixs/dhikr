@@ -14,6 +14,11 @@
 body{margin:0;background:#000}
 a{color:#C08E58}a:hover{color:#F0A55A}
 button{font:inherit}
+@keyframes fcUpA{from{transform:translateY(34px) scale(.96);opacity:.3}to{transform:none;opacity:1}}
+@keyframes fcUpB{from{transform:translateY(34px) scale(.96);opacity:.3}to{transform:none;opacity:1}}
+@keyframes fcDownA{from{transform:translateY(-34px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fcDownB{from{transform:translateY(-34px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){[data-fc]{animation:none!important}}
 </style>
 </helmet>
 <div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; background: #000000; color: #C08E58; font-family: 'Changa', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
@@ -41,12 +46,19 @@ button{font:inherit}
 </div>
 
   <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 10px 20px 92px; overflow-y: auto; scrollbar-width: none">
-    <div style="border: 1px solid #3D2612; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0">
-      <button onClick="{{ nextFact }}" aria-label="معلومة أخرى" style="text-align: right; background: none; border: none; padding: 0; display: flex; flex-direction: column; gap: 6px; color: #C08E58; cursor: pointer">
-        <span style="font-size: 13px; color: #A8743F">{{ factLabel }}</span>
-        <span style="font-size: 16px; line-height: 1.7">{{ fact.text }}</span>
+    <!-- "هل تعلم" as a deck of cards: swipe up for the next one, down for the one before; the next card peeks out below -->
+    <div onTouchStart="{{ fcStart }}" onTouchEnd="{{ fcEnd }}" style="position: relative; padding-bottom: 24px; flex-shrink: 0; touch-action: pan-x">
+      <button onClick="{{ nextFact }}" aria-label="المعلومة التالية" style="position: absolute; left: 12px; right: 12px; top: 40px; bottom: 0; border: 1px solid #24170B; border-radius: 22px; background: #0B0704; padding: 0 16px 5px; display: flex; align-items: flex-end; color: #8E6334; cursor: pointer; overflow: hidden">
+        <span style="display: block; width: 100%; font-size: 13px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ peek }}</span>
       </button>
-      <a href="{{ fact.url }}" target="_blank" rel="noopener" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-size: 12px; color: #A8743F; text-decoration: underline; text-underline-offset: 3px">{{ fact.src }}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"></path><path d="M20 4l-9 9"></path><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></a>
+      <div data-fc="" style="position: relative; background: #000000; border: 1px solid #3D2612; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; animation: {{ fcAnim }}">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span style="font-size: 13px; color: #A8743F">{{ factLabel }}</span>
+          <span dir="ltr" style="font-family: 'Chakra Petch', sans-serif; font-size: 12px; color: #8E6334">{{ factPos }}</span>
+        </div>
+        <span style="font-size: 16px; line-height: 1.7">{{ fact.text }}</span>
+        <a href="{{ fact.url }}" target="_blank" rel="noopener" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-size: 12px; color: #A8743F; text-decoration: underline; text-underline-offset: 3px">{{ fact.src }}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"></path><path d="M20 4l-9 9"></path><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></a>
+      </div>
     </div>
     <sc-if value="{{ friday }}" hint-placeholder-val="{{ true }}">
       <div style="border: 1px solid #3D2612; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px">
@@ -148,7 +160,19 @@ class Component extends DCLogic {
     const sunan = L.map((l) => ({ label: l[1], hint: l[2], bg: d[l[0]] ? '#0F0904' : 'transparent', fg: d[l[0]] ? '#8E6334' : '#C08E58', box: d[l[0]] ? '#C08E58' : '#5A3A1C', fill: d[l[0]] ? '#C08E58' : 'transparent', tick: d[l[0]] ? 1 : 0, pop: d[l[0]] ? 1 : 0.3, toggle: () => this.setState({ done: Object.assign({}, d, { [l[0]]: !d[l[0]] }) }) }));
     const morning = ['fajr', 'shuruq', 'dhuhr'].includes(key);
     const season = this.props.season && this.props.season !== 'auto' ? this.props.season : this.season(now);
-    return { sc, sceneKey: key, prayers, factLabel: Component.FACT_LABEL[season], fact: Component.FACTS[season][this.state.fact % Component.FACTS[season].length], nextFact: () => this.setState({ fact: this.state.fact + 1 }), friday, sunan, fridayDone: L.filter((l) => d[l[0]]).length, isMorningSet: morning, isEveningSet: !morning, adhkarLabel: morning ? 'أذكار الصباح' : 'أذكار المساء' };
+    const facts = Component.FACTS[season];
+    // flip the deck: +1 = next card rises from behind, -1 = the previous card drops back in
+    const flip = (d) => { const up = d > 0; this._fcN = (this._fcN || 0) + 1; this._fc = (up ? 'fcUp' : 'fcDown') + (this._fcN % 2 ? 'A' : 'B'); this.setState({ fact: this.state.fact + d + (this.state.fact + d < 0 ? facts.length : 0) }); };
+    const fcStart = (e) => { const t = e.touches && e.touches[0]; this._fs = t && e.touches.length === 1 ? [t.clientX, t.clientY, Date.now()] : null; };
+    const fcEnd = (e) => {
+      const st = this._fs, t = e.changedTouches && e.changedTouches[0]; this._fs = null;
+      if (!st || !t || Date.now() - st[2] > 800) return;
+      const dx = t.clientX - st[0], dy = t.clientY - st[1];
+      if (Math.abs(dy) < 40 || Math.abs(dy) < 1.3 * Math.abs(dx)) return;
+      flip(dy < 0 ? 1 : -1);
+    };
+    return { sc, sceneKey: key, prayers, factLabel: Component.FACT_LABEL[season], fact: facts[this.state.fact % facts.length], nextFact: () => flip(1), fcStart, fcEnd, fcAnim: this._fc ? this._fc + ' 0.42s cubic-bezier(.2,.8,.2,1)' : 'none',
+      peek: facts[(this.state.fact + 1) % facts.length].text, factPos: (this.state.fact % facts.length + 1) + ' / ' + facts.length, friday, sunan, fridayDone: L.filter((l) => d[l[0]]).length, isMorningSet: morning, isEveningSet: !morning, adhkarLabel: morning ? 'أذكار الصباح' : 'أذكار المساء' };
   }
 }
 </script>
