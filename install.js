@@ -1,30 +1,41 @@
-// First visit on a phone: offer to install the app.
+// Phone visits in the browser: offer to install the app, on every visit until it is installed.
 // Android (Chrome and others with the install event): an install button that opens the browser's own install dialog.
 // iPhone/iPad: Safari has no install dialog, so the sheet shows the Add to Home Screen steps.
-// Shown once per visitor; never inside the installed app.
+// Never inside the installed app. "Not now" hides it for the rest of that visit.
 (() => {
-  const KEY = 'dc:installAsked';
-  const ua = navigator.userAgent;
-  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const android = /Android/.test(ua);
-  const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  let asked = false; try { asked = !!localStorage.getItem(KEY); } catch (e) {}
-  if (installed || asked || !(ios || android)) return;
+  const DEV = 'dc:device', LATER = 'dc:installLater';
+  // the device type never changes, so it is worked out once and kept
+  let device = null; try { device = localStorage.getItem(DEV); } catch (e) {}
+  if (!device) {
+    const ua = navigator.userAgent;
+    device = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'ios' : /Android/.test(ua) ? 'android' : 'other';
+    try { localStorage.setItem(DEV, device); } catch (e) {}
+  }
+  const ios = device === 'ios', android = device === 'android';
+  // checked on every open: running as the installed app?
+  const installed = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+  let later = false; try { later = !!sessionStorage.getItem(LATER); } catch (e) {}
+  if (installed || later || !(ios || android)) return;
+  const remember = () => { try { sessionStorage.setItem(LATER, '1'); } catch (e) {} if (window.dcInstallClosed) window.dcInstallClosed(); };
 
   let deferred = null, shown = false;
-  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; show('android'); });
-  window.addEventListener('appinstalled', () => { remember(); close(); });
+  // Android: when the app is installed but opened in the browser, Chrome can say so; then no prompt
+  const checked = android && navigator.getInstalledRelatedApps
+    ? navigator.getInstalledRelatedApps().then((apps) => apps.length > 0).catch(() => false)
+    : Promise.resolve(false);
+  checked.then((has) => { if (has && window.dcInstallClosed) window.dcInstallClosed(); });
+  window.addEventListener('beforeinstallprompt', (e) => { if (ios) return; e.preventDefault(); deferred = e; checked.then((has) => { if (!has) show('android'); }); });
+  window.addEventListener('appinstalled', () => close());
 
-  const remember = () => { try { localStorage.setItem(KEY, '1'); } catch (e) {} };
   const share = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
   const plus = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
-  // Safari 26 icons: the round ⋯ button, and the "Open as Web App" switch (on, mirrored for Arabic)
-  const dots = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="7.5" cy="12" r=".9" fill="currentColor"/><circle cx="12" cy="12" r=".9" fill="currentColor"/><circle cx="16.5" cy="12" r=".9" fill="currentColor"/></svg>';
+  // Safari 26 icons: the menu button (three lines, the last one short), and the "Open as Web App" switch (on, mirrored for Arabic)
+  const dots = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h8"/></svg>';
   const app = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="7" cy="12" r="3" fill="currentColor"/></svg>';
   const step = (n, icon, text) => '<li><span class="n">' + n + '</span><span class="t">' + text + '</span><span class="i">' + icon + '</span></li>';
 
   function show(kind) {
-    if (shown) return; shown = true; remember();
+    if (shown) return; shown = true;
     const css = document.createElement('style');
     css.textContent = `
 #dcInstall{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6);font-family:Changa,system-ui,sans-serif;animation:dciF .25s ease-out}
@@ -52,15 +63,15 @@
     const head = '<div class="h"><img src="icon-192.png" alt=""><div><h2>ثبّت ذِكر على جهازك</h2><p>يفتح من الشاشة الرئيسية بملء الشاشة، ويعمل بدون إنترنت.</p></div></div>';
     let body;
     if (kind === 'android') body = '<div class="b"><button class="go">تثبيت</button><button class="no">ليس الآن</button></div>';
-    else if (kind === 'ios') body = '<ol>' + step(1, dots, 'اضغط زر ⋯ بجانب شريط العنوان')
+    else if (kind === 'ios') body = '<ol>' + step(1, dots, 'اضغط زر القائمة بجانب شريط العنوان')
       + step(2, share, 'اختر «مشاركة»')
       + step(3, plus, 'مرّر للأسفل واختر «إضافة إلى الشاشة الرئيسية»')
       + step(4, app, 'أبقِ «فتح كتطبيق ويب» مفعّلًا، ثم اضغط «إضافة»') + '</ol>'
       + '<p class="note">إن ظهر زر المشاركة مباشرة في شريط سفاري، اضغطه وابدأ من الخطوة 3.</p><div class="b"><button class="no">حسنًا</button></div>';
     else body = '<ol>' + step(1, '<span style="font-size:20px;line-height:1">⋮</span>', 'افتح قائمة المتصفح') + step(2, plus, 'اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»') + '</ol><div class="b"><button class="no">حسنًا</button></div>';
     box.innerHTML = '<div class="s">' + head + body + '</div>';
-    box.addEventListener('click', (e) => { if (e.target === box) close(); });
-    box.querySelector('.no').addEventListener('click', close);
+    box.addEventListener('click', (e) => { if (e.target === box) { remember(); close(); } });
+    box.querySelector('.no').addEventListener('click', () => { remember(); close(); });
     const go = box.querySelector('.go');
     if (go) go.addEventListener('click', async () => { const d = deferred; deferred = null; close(); if (d) { d.prompt(); try { await d.userChoice; } catch (e) {} } });
     document.body.appendChild(box);
@@ -69,5 +80,5 @@
 
   // iPhone: show after the app has drawn. Android: wait for the browser's install event, else show the menu steps.
   setTimeout(() => { if (ios) show('ios'); }, 1500);
-  setTimeout(() => { if (android && !shown) show(deferred ? 'android' : 'menu'); }, 8000);
+  setTimeout(() => checked.then((has) => { if (android && !shown && !has) show(deferred ? 'android' : 'menu'); }), 8000);
 })();

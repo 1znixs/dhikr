@@ -67,15 +67,16 @@ function todayTimes() {
   timesCache = { key, t };
   return t;
 }
-// On a phone's first visit in the browser the install sheet comes first: the location is
-// asked in the installed app (or on a later browser visit), not over the install steps.
-const FIRST_PHONE_VISIT = (() => {
+// On a phone in the browser the install sheet comes first: the location is asked in the
+// installed app, or once the sheet is closed with "not now".
+let FIRST_PHONE_VISIT = (() => {
   const ua = navigator.userAgent;
   const phone = /iPhone|iPad|iPod|Android/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  let asked = false; try { asked = !!localStorage.getItem('dc:installAsked'); } catch (e) {}
-  return phone && !installed && !asked;
+  const installed = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+  let later = false; try { later = !!sessionStorage.getItem('dc:installLater'); } catch (e) {}
+  return phone && !installed && !later;
 })();
+window.dcInstallClosed = () => { if (FIRST_PHONE_VISIT) { FIRST_PHONE_VISIT = false; locate(); } };
 // ask for the location once per launch; the last known place is kept for offline use
 function locate() {
   if (!navigator.geolocation || FIRST_PHONE_VISIT) return;
