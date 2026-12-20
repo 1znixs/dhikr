@@ -550,7 +550,7 @@ function khatmah(p) {
   const daysLeft = Math.max(1, p.goal.days - elapsed);
   const base = p.day && p.day.d === t ? Math.min(p.day.done, done) : done;
   const perDay = Math.ceil((604 - base) / daysLeft), readToday = done - base;
-  return { name: (p.name || '').trim(), done, pct: Math.floor(done / 604 * 100), daysLeft, perDay, readToday,
+  return { name: (p.name || '').trim(), color: p.color, done, pct: Math.floor(done / 604 * 100), daysLeft, perDay, readToday,
     todayLeft: Math.max(0, Math.min(604 - done, perDay - readToday)), finished: done >= 604, late: elapsed >= p.goal.days };
 }
 window.dcIsoDay = isoDay;
