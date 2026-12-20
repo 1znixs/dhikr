@@ -83,7 +83,7 @@ function locate() {
   navigator.geolocation.getCurrentPosition((p) => {
     const lat = Math.round(p.coords.latitude * 100) / 100, lng = Math.round(p.coords.longitude * 100) / 100, old = store('loc');
     if (old && old.lat === lat && old.lng === lng) return;
-    store('loc', { lat, lng }); timesCache = null; lastMorning = isMorningNow(); if (screens.Main) HOOKS.Main.init(screens.Main); render();
+    store('loc', { lat, lng }); if (window.dcPush) window.dcPush.sync(); timesCache = null; lastMorning = isMorningNow(); if (screens.Main) HOOKS.Main.init(screens.Main); render();
   }, () => {}, { timeout: 20000, maximumAge: 6 * 3600 * 1000 });
 }
 const NAMES_AR = { fajr: 'الفجر', shuruq: 'الشروق', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
@@ -102,7 +102,7 @@ const pad = (n) => String(n).padStart(2, '0');
 
 // ---------- per-screen hooks ----------
 const DAILY = { Main: ['i', 'count', 'done'], Home: ['done'], Tasbih: ['counts'] };
-const TRANSIENT = ['hold', 'pick', 'menu', 'confirmDel', 'editing', 'nav', 'scene', 'view', 'q', 'adding', 'draft', 'upto', 'vis', 'open', 't', 'undo', 'confirmReset', 'resetDone', 'moving', 'visA', 'mapOpen', 'prog', 'goalFor', 'goalDays'];
+const TRANSIENT = ['pushBusy', 'pushMsg', 'hold', 'pick', 'menu', 'confirmDel', 'editing', 'nav', 'scene', 'view', 'q', 'adding', 'draft', 'upto', 'vis', 'open', 't', 'undo', 'confirmReset', 'resetDone', 'moving', 'visA', 'mapOpen', 'prog', 'goalFor', 'goalDays'];
 const HOOKS = {
   Home: {
     props: () => ({ clock: setting('h24', false) ? '24' : '12', friday: new Date().getDay() === 5, times: todayTimes() }),

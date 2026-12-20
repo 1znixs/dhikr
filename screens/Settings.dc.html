@@ -98,6 +98,16 @@ button{font:inherit}
 
   <h2 style="margin: 6px 6px -6px; font-size: 14px; font-weight: 500; color: #A8743F">التنبيهات</h2>
   <div style="display: flex; flex-direction: column; border: 1px solid #24170B; border-radius: 20px; overflow: hidden">
+    <!-- this phone's notification status: reminders come from the server only after it is turned on here -->
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; min-height: 56px; border-bottom: 1px solid #24170B">
+      <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+        <span style="font-size: 15px; color: {{ pushFg }}">{{ pushTitle }}</span>
+        <sc-if value="{{ pushHint }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #A8743F; line-height: 1.5">{{ pushHint }}</span></sc-if>
+      </span>
+      <sc-if value="{{ pushBtn }}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{ pushAct }}" disabled="{{ pushBusy }}" style="flex-shrink: 0; border: none; border-radius: 999px; min-height: 44px; padding: 0 18px; font-size: 14px; font-weight: 600; cursor: pointer; background: {{ pushBg }}; color: {{ pushBtnFg }}; border: 1px solid {{ pushBd }}; opacity: {{ pushOp }}">{{ pushBtn }}</button>
+      </sc-if>
+    </div>
     <sc-for list="{{ toggles }}" as="t" hint-placeholder-count="4">
       <button onClick="{{ t.flip }}" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; min-height: 56px; background: none; border: none; border-bottom: 1px solid #24170B; color: #C08E58; cursor: pointer; text-align: right">
         <span style="display: flex; flex-direction: column; gap: 0">
@@ -154,11 +164,38 @@ class Component extends DCLogic {
     v.setLight = () => this.setState({ light: true }); v.setAuto = () => this.setState({ light: 'auto' }); v.setDark = () => this.setState({ light: false });
     return v;
   }
+  // notifications on this phone (push.js): status line and one button
+  pushVals() {
+    const P = window.dcPush, st = P ? P.state() : 'unsupported', busy = !!this.state.pushBusy;
+    const run = (fn) => async () => {
+      if (busy) return;
+      this.setState({ pushBusy: true, pushMsg: '' });
+      let msg = '';
+      try { msg = await fn(); } catch (e) { console.error(e); msg = 'تعذّر الاتصال، حاول مرة أخرى'; }
+      this.setState({ pushBusy: false, pushMsg: msg || '' });
+    };
+    const T = {
+      on: ['التنبيهات مفعّلة على هذا الجهاز', this.state.pushMsg || 'تصلك حسب مواقيت مدينتك', 'تجربة'],
+      off: ['التنبيهات غير مفعّلة على هذا الجهاز', this.state.pushMsg || 'فعّلها لتصلك تنبيهات الأذان والأذكار', 'تفعيل'],
+      denied: ['التنبيهات مرفوضة', 'اسمح بها من إعدادات الجهاز للتطبيق، ثم ارجع هنا', ''],
+      install: ['أضف التطبيق إلى الشاشة الرئيسية أولًا', 'على الآيفون تعمل التنبيهات من التطبيق المثبّت فقط', ''],
+      unsupported: ['هذا المتصفح لا يدعم التنبيهات', 'افتح التطبيق المثبّت على جهازك', '']
+    }[st];
+    const primary = st === 'off';
+    return {
+      pushTitle: T[0], pushHint: T[1], pushBtn: busy ? '…' : T[2], pushBusy: busy, pushOp: busy ? 0.6 : 1,
+      pushFg: st === 'on' ? '#C08E58' : '#A8743F',
+      pushBg: primary ? '#C08E58' : 'transparent', pushBtnFg: primary ? '#000' : '#C08E58', pushBd: primary ? '#C08E58' : '#3D2612',
+      pushAct: st === 'on' ? run(async () => (await P.test()) ? 'أُرسل تنبيه تجريبي' : 'لم يصل التنبيه، فعّلها من جديد')
+        : run(async () => { const r = await P.enable(); return r === 'on' ? 'تم التفعيل' : r === 'denied' ? '' : ''; })
+    };
+  }
   renderVals() {
     const on = this.state.on;
-    const L = [['fri', 'تنبيه ساعة الإجابة', 'يوم الجمعة بعد العصر'], ['kahf', 'تذكير سورة الكهف', 'صباح يوم الجمعة'], ['adhkar', 'تذكير الأذكار', 'بعد الفجر وبعد العصر'], ['vib', 'الاهتزاز عند العدّ', '']];
+    const L = [['adhan', 'الأذان', 'عند دخول وقت كل صلاة'], ['fri', 'تنبيه ساعة الإجابة', 'يوم الجمعة، قبل المغرب بساعة'], ['kahf', 'تذكير سورة الكهف', 'صباح يوم الجمعة، بعد الشروق بساعة'], ['adhkar', 'تذكير الأذكار', 'بعد الفجر وبعد العصر بثلث ساعة'], ['vib', 'الاهتزاز عند العدّ', '']];
     return Object.assign(this.colorVals(), {
-      toggles: L.map((l) => ({ label: l[1], hint: l[2], track: on[l[0]] ? '#C08E58' : '#24170B', dot: on[l[0]] ? '#000000' : '#5A3A1C', knob: on[l[0]] ? '-18px' : '0px', flip: () => this.setState({ on: Object.assign({}, on, { [l[0]]: !on[l[0]] }) }) })),
+      toggles: L.map((l) => { const v = on[l[0]] !== false && (on[l[0]] || l[0] === 'adhan'); return { label: l[1], hint: l[2], track: v ? '#C08E58' : '#24170B', dot: v ? '#000000' : '#5A3A1C', knob: v ? '-18px' : '0px', flip: () => { this.setState({ on: Object.assign({}, on, { [l[0]]: !v }) }); if (l[0] !== 'vib' && window.dcPush) window.dcPush.sync(); } }; }),
+      ...this.pushVals(),
       size: this.state.size, minO: this.state.size <= 90 ? 0.35 : 1, maxO: this.state.size >= 130 ? 0.35 : 1,
       bg24: this.state.h24 ? '#C08E58' : 'transparent', fg24: this.state.h24 ? '#000' : '#A8743F', bg12: this.state.h24 ? 'transparent' : '#C08E58', fg12: this.state.h24 ? '#A8743F' : '#000',
       set24: () => this.setState({ h24: true }), set12: () => this.setState({ h24: false }),
