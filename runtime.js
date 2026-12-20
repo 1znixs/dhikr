@@ -67,6 +67,21 @@ function todayTimes() {
   timesCache = { key, t };
   return t;
 }
+// Night parts (Maghrib to Fajr, as Ibn Baz and Dar al-Ifta count it): midnight = Maghrib + 1/2, last third = Maghrib + 2/3.
+// Before Fajr the night is yesterday's Maghrib to today's Fajr; after it, today's Maghrib to tomorrow's Fajr.
+function timesOn(date) {
+  const loc = store('loc');
+  if (loc) { try { const c = calcTimes(date, loc.lat, loc.lng); if (c.fajr && c.maghrib) return c; } catch (e) {} }
+  return FALLBACK;
+}
+function nightTimes() {
+  const now = new Date(), day = (off) => { const d = new Date(now); d.setDate(d.getDate() + off); d.setHours(12, 0, 0, 0); return d; };
+  const at = (d, hm) => { const [h, m] = hm.split(':').map(Number); const x = new Date(d); x.setHours(h, m, 0, 0); return x; };
+  const fajrToday = at(day(0), todayTimes().fajr);
+  const [a, b] = now < fajrToday ? [day(-1), day(0)] : [day(0), day(1)];
+  const start = at(a, timesOn(a).maghrib).getTime(), end = at(b, timesOn(b).fajr).getTime(), len = end - start;
+  return { start, end, mid: start + len / 2, third: start + len * 2 / 3 };
+}
 // On a phone in the browser the install sheet comes first: the location is asked in the
 // installed app, or once the sheet is closed with "not now".
 let FIRST_PHONE_VISIT = (() => {
@@ -105,7 +120,7 @@ const DAILY = { Main: ['i', 'count', 'done'], Home: ['done'], Tasbih: ['counts']
 const TRANSIENT = ['hold', 'pick', 'menu', 'confirmDel', 'editing', 'nav', 'scene', 'view', 'q', 'adding', 'draft', 'upto', 'vis', 'open', 't', 'undo', 'confirmReset', 'resetDone', 'moving', 'visA', 'mapOpen', 'prog', 'goalFor', 'goalDays'];
 const HOOKS = {
   Home: {
-    props: () => ({ clock: setting('h24', false) ? '24' : '12', friday: new Date().getDay() === 5, times: todayTimes() }),
+    props: () => ({ clock: setting('h24', false) ? '24' : '12', friday: new Date().getDay() === 5, times: todayTimes(), night: nightTimes() }),
   },
   Dua: { init: (inst) => { Object.assign(inst.state, { open: null, q: '' }); } },   // the tab always opens on the grid, search cleared
   Main: {

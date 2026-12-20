@@ -12,8 +12,8 @@
 body{margin:0}
 </style>
 </helmet>
-<div style="width: 390px; height: 360px; background: #000000">
-  <svg width="390" height="360" viewBox="0 0 390 360" aria-hidden="true" style="display: block">
+<div style="width: 390px; height: {{ vh }}px; background: #000000">
+  <svg width="390" height="{{ vh }}" viewBox="{{ vb }}" aria-hidden="true" style="display: block">
     <defs>
       <linearGradient id="{{ ids.fade }}" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="#000" stop-opacity="0"></stop>
@@ -28,7 +28,7 @@ body{margin:0}
       <circle cx="{{ s.x }}" cy="{{ s.y }}" r="{{ s.r }}" fill="#F3D9B5" opacity="{{ s.o }}"></circle>
     </sc-for>
     <sc-if value="{{ sc.moon }}" hint-placeholder-val="{{ false }}">
-      <g transform="translate(305 78)"><path d="M0 -14 A14 14 0 1 0 0 14 A18 18 0 0 1 0 -14 Z" fill="#E9C995" opacity="0.9"></path></g>
+      <g transform="translate(305 {{ moonY }})"><path d="M0 -14 A14 14 0 1 0 0 14 A18 18 0 0 1 0 -14 Z" fill="#E9C995" opacity="0.9"></path></g>
     </sc-if>
     <g opacity="{{ sc.so }}">
       <circle cx="{{ sc.sx }}" cy="{{ sc.sy }}" r="{{ sc.sr }}" fill="{{ sc.sun }}"></circle>
@@ -38,6 +38,7 @@ body{margin:0}
     <path d="M0 296 C 80 276, 150 286, 220 274 C 290 262, 340 276, 390 270 L390 360 L0 360 Z" fill="{{ sc.far }}"></path>
     <path d="M0 318 C 70 300, 150 296, 210 308 C 280 320, 350 312, 390 316 L390 360 L0 360 Z" fill="{{ mq }}"></path>
 
+    <g transform="{{ mqT }}">
     <g fill="{{ mq }}">
       <rect x="66" y="270" width="92" height="40"></rect>
       <path d="M86 272 C 86 246, 102 236, 112 226 C 122 236, 138 246, 138 272 Z"></path>
@@ -56,6 +57,7 @@ body{margin:0}
       <rect x="118" y="282" width="8" height="14" rx="4"></rect>
       <rect x="136" y="282" width="8" height="14" rx="4"></rect>
     </g>
+    </g>
   </svg>
 </div>
 </x-dc>
@@ -73,7 +75,9 @@ class Component extends DCLogic {
 
 
     const k = S[this.props.scene] ? this.props.scene : 'asr';
-    const sc = S[k];
+    // compact: the top of the sky is cut off (crop px), and the sun or moon is lowered to stay in view
+    const crop = Math.max(0, Math.min(160, +this.props.crop || 0)), low = (y) => Math.max(y, crop + 46);
+    const sc = Object.assign({}, S[k]); sc.ly = low(sc.ly); if (sc.sr) sc.sy = low(sc.sy);
     const pts = [[30,40,1],[70,90,0.8],[110,30,1.2],[150,70,0.7],[200,25,1],[240,95,0.9],[260,45,0.7],[330,130,1],[360,40,1.2],[20,140,0.8],[90,180,0.6],[175,130,1],[220,170,0.7],[350,190,0.8],[130,110,0.6],[285,20,0.8],[50,210,0.7],[380,95,0.6]];
     const stars = pts.map((p, i) => ({ x: p[0], y: p[1], r: p[2], o: (sc.starO * (0.4 + (i % 3) * 0.3)).toFixed(2) }));
     const ids = { soft: 'soft-' + k, halo: 'halo-' + k, fade: 'fade-' + k, softUrl: 'url(#soft-' + k + ')', haloUrl: 'url(#halo-' + k + ')', fadeUrl: 'url(#fade-' + k + ')' };
@@ -84,7 +88,7 @@ class Component extends DCLogic {
     const pt = (d) => (sc.sx + rr * Math.cos(rad(d))).toFixed(1) + ' ' + (sc.sy - rr * Math.sin(rad(d))).toFixed(1);
     const shine = { d: sc.sr ? 'M' + pt(115) + ' A' + rr + ' ' + rr + ' 0 0 0 ' + pt(155) : 'M0 0', w: (sc.sr * 0.2).toFixed(1) };
     // the ground and the mosque are the page color, so in light mode they turn to paper
-    return { rings, shine, sc, stars, ids, mq: '#000000' };
+    return { rings, shine, sc, stars, ids, mq: '#000000', vh: 360 - crop, vb: '0 ' + crop + ' 390 ' + (360 - crop), moonY: low(78), mqT: crop ? 'translate(40 314) scale(0.7) translate(-58 -314)' : 'translate(0 0)' };
   }
 }
 </script>
