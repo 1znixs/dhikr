@@ -46,6 +46,15 @@ button{font:inherit}
 </div>
 
   <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 10px 20px 92px; overflow-y: auto; scrollbar-width: none">
+    <sc-for list="{{ khatmahs }}" as="k" hint-placeholder-count="1">
+      <a href="Quran.dc.html" style="flex-shrink: 0; display: flex; flex-direction: column; gap: 4px; border: 1px solid #3D2612; border-radius: 22px; padding: 12px 16px; color: #C08E58; text-decoration: none">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px">
+          <span style="font-size: 15px; font-weight: 600; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ k.title }}</span>
+          <span style="font-size: 13px; color: #A8743F; white-space: nowrap">أنجزت <span dir="ltr" style="font-family: 'Chakra Petch', sans-serif; font-size: 16px; color: #C08E58">{{ k.pct }}</span></span>
+        </div>
+        <span style="font-size: 14px; line-height: 1.6; color: {{ k.fg }}">{{ k.line }}</span>
+      </a>
+    </sc-for>
     <!-- "هل تعلم" as a deck of cards: swipe up for the next one, down for the one before; the next card peeks out below -->
     <div onTouchStart="{{ fcStart }}" onTouchEnd="{{ fcEnd }}" style="position: relative; padding-bottom: 24px; flex-shrink: 0; touch-action: pan-x">
       <button onClick="{{ nextFact }}" aria-label="المعلومة التالية" style="position: absolute; left: 12px; right: 12px; top: 40px; bottom: 0; border: 1px solid #24170B; border-radius: 22px; background: #0B0704; padding: 0 16px 5px; display: flex; align-items: flex-end; color: #8E6334; cursor: pointer; overflow: hidden">
@@ -171,7 +180,16 @@ class Component extends DCLogic {
       if (Math.abs(dy) < 40 || Math.abs(dy) < 1.3 * Math.abs(dx)) return;
       flip(dy < 0 ? 1 : -1);
     };
-    return { sc, sceneKey: key, prayers, factLabel: Component.FACT_LABEL[season], fact: facts[this.state.fact % facts.length], nextFact: () => flip(1), fcStart, fcEnd, fcAnim: this._fc ? this._fc + ' 0.42s cubic-bezier(.2,.8,.2,1)' : 'none',
+    // khatmah goals set on Quran pins: progress and today's share
+    const pl = (k) => k === 1 ? 'صفحة واحدة' : k === 2 ? 'صفحتين' : k <= 10 ? k + ' صفحات' : k + ' صفحة';
+    const dl = (k) => k === 1 ? 'يوم واحد' : k === 2 ? 'يومان' : k <= 10 ? k + ' أيام' : k + ' يومًا';
+    const khatmahs = (window.dcKhatmahs ? window.dcKhatmahs() : []).filter(Boolean).map((k, i, all) => ({
+      title: 'ختمة' + (k.name ? ' «' + k.name + '»' : all.length > 1 ? ' ' + (i + 1) : ''),
+      pct: k.pct + '%',
+      line: k.finished ? 'ما شاء الله، أتممت الختمة' : (k.todayLeft ? 'اقرأ ' + pl(k.todayLeft) + ' اليوم' : 'أتممت وِرد اليوم') + (k.late ? ' · انتهت المدة' : ' · لتختم خلال ' + dl(k.daysLeft)),
+      fg: k.todayLeft && !k.finished ? '#C08E58' : '#A8743F'
+    }));
+    return { sc, sceneKey: key, prayers, khatmahs, factLabel: Component.FACT_LABEL[season], fact: facts[this.state.fact % facts.length], nextFact: () => flip(1), fcStart, fcEnd, fcAnim: this._fc ? this._fc + ' 0.42s cubic-bezier(.2,.8,.2,1)' : 'none',
       peek: facts[(this.state.fact + 1) % facts.length].text, factPos: (this.state.fact % facts.length + 1) + ' / ' + facts.length, friday, sunan, fridayDone: L.filter((l) => d[l[0]]).length, isMorningSet: morning, isEveningSet: !morning, adhkarLabel: morning ? 'أذكار الصباح' : 'أذكار المساء' };
   }
 }

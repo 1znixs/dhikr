@@ -102,7 +102,7 @@ const pad = (n) => String(n).padStart(2, '0');
 
 // ---------- per-screen hooks ----------
 const DAILY = { Main: ['i', 'count', 'done'], Home: ['done'], Tasbih: ['counts'] };
-const TRANSIENT = ['hold', 'pick', 'menu', 'confirmDel', 'editing', 'nav', 'scene', 'view', 'q', 'adding', 'draft', 'upto', 'vis', 'open', 't', 'undo', 'confirmReset', 'resetDone', 'moving', 'visA', 'mapOpen', 'prog'];
+const TRANSIENT = ['hold', 'pick', 'menu', 'confirmDel', 'editing', 'nav', 'scene', 'view', 'q', 'adding', 'draft', 'upto', 'vis', 'open', 't', 'undo', 'confirmReset', 'resetDone', 'moving', 'visA', 'mapOpen', 'prog', 'goalFor', 'goalDays'];
 const HOOKS = {
   Home: {
     props: () => ({ clock: setting('h24', false) ? '24' : '12', friday: new Date().getDay() === 5, times: todayTimes() }),
@@ -538,6 +538,31 @@ function isLight() {
   return at(T.shuruq) <= now && now < at(T.maghrib);
 }
 window.dcIsLight = isLight;
+
+// ---------- khatmah goals (Quran pins with a number of days) ----------
+// pin.done = mushaf pages finished (0..604), pin.goal = { days, start: 'YYYY-MM-DD' },
+// pin.day = { d: 'YYYY-MM-DD', done } = where the pin stood when today began
+const isoDay = (d) => { d = d || new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+function khatmah(p) {
+  if (!p || !p.goal || !p.goal.days) return null;
+  const t = isoDay(), done = Math.max(0, Math.min(604, p.done || 0));
+  const elapsed = Math.max(0, Math.round((new Date(t) - new Date(p.goal.start || t)) / 864e5));
+  const daysLeft = Math.max(1, p.goal.days - elapsed);
+  const base = p.day && p.day.d === t ? Math.min(p.day.done, done) : done;
+  const perDay = Math.ceil((604 - base) / daysLeft), readToday = done - base;
+  return { name: (p.name || '').trim(), done, pct: Math.floor(done / 604 * 100), daysLeft, perDay, readToday,
+    todayLeft: Math.max(0, Math.min(604 - done, perDay - readToday)), finished: done >= 604, late: elapsed >= p.goal.days };
+}
+window.dcIsoDay = isoDay;
+window.dcKhatmah = khatmah;
+// every pin with a goal, for Home and the khatmah reminders
+window.dcKhatmahs = () => (((store('Quran') || {}).state || {}).pins || []).filter((p) => p && p.goal).map(khatmah);
+// summary for the push server's khatmah reminder (first unfinished goal); sent with the next dcPush sync
+window.dcKhatmahSync = () => {
+  const k = window.dcKhatmahs().find((x) => !x.finished);
+  store('khatmah', k ? { name: k.name, pagesToday: k.todayLeft, perDay: k.perDay, pct: k.pct, daysLeft: k.daysLeft, day: isoDay() } : { pagesToday: 0, day: isoDay() });
+  if (window.dcPush && window.dcPush.sync) try { window.dcPush.sync(); } catch (e) {}
+};
 let lastLight = null;
 function checkClock() {
   if (setting('light', false) === 'auto') { const l = isLight(); if (lastLight !== null && l !== lastLight) render(); lastLight = l; }
