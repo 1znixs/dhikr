@@ -119,6 +119,35 @@ button{font:inherit}
         </span>
       </button>
     </sc-for>
+    <sc-if value="{{ khOn }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 8px; padding: 4px 16px 14px; border-bottom: 1px solid #24170B">
+        <span style="font-size: 12px; color: #A8743F">أوقات تذكير الختمة</span>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <sc-for list="{{ khTimes }}" as="k" hint-placeholder-count="1">
+            <span style="display: inline-flex; align-items: center; gap: 2px; border: 1px solid #3D2612; border-radius: 999px; padding: 0 4px 0 12px; min-height: 44px">
+              <input type="time" value="{{ k.v }}" onChange="{{ k.set }}" aria-label="وقت التذكير" style="background: none; border: none; color: #C08E58; font-family: 'Chakra Petch', sans-serif; font-size: 16px; outline: none; color-scheme: dark">
+              <sc-if value="{{ k.canDel }}" hint-placeholder-val="{{ true }}">
+                <button onClick="{{ k.del }}" aria-label="حذف الوقت" style="width: 36px; height: 36px; border: none; background: none; color: #A8743F; cursor: pointer; font-size: 18px">×</button>
+              </sc-if>
+            </span>
+          </sc-for>
+          <sc-if value="{{ khCanAdd }}" hint-placeholder-val="{{ true }}">
+            <button onClick="{{ khAdd }}" style="border: 1px dashed #3D2612; border-radius: 999px; background: none; color: #C08E58; min-height: 44px; padding: 0 14px; font-size: 14px; cursor: pointer">+ وقت آخر</button>
+          </sc-if>
+        </div>
+      </div>
+    </sc-if>
+    <sc-for list="{{ toggles2 }}" as="t" hint-placeholder-count="4">
+      <button onClick="{{ t.flip }}" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; min-height: 56px; background: none; border: none; border-bottom: 1px solid #24170B; color: #C08E58; cursor: pointer; text-align: right">
+        <span style="display: flex; flex-direction: column; gap: 0">
+          <span style="font-size: 17px">{{ t.label }}</span>
+          <span style="font-size: 12px; color: #A8743F">{{ t.hint }}</span>
+        </span>
+        <span style="width: 44px; height: 26px; border-radius: 13px; background: {{ t.track }}; position: relative; flex-shrink: 0; transition: background 0.25s ease">
+          <span style="position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; background: {{ t.dot }}; transform: translateX({{ t.knob }}); transition: transform 0.42s cubic-bezier(.34,1.56,.64,1), background 0.25s ease"></span>
+        </span>
+      </button>
+    </sc-for>
   </div>
 
   <button onClick="{{ tour }}" style="margin-top: 4px; border: 1px solid #3D2612; border-radius: 18px; background: none; color: #C08E58; padding: 14px; min-height: 48px; font-size: 14px; cursor: pointer">جولة التعريف</button>
@@ -192,9 +221,20 @@ class Component extends DCLogic {
   }
   renderVals() {
     const on = this.state.on;
-    const L = [['adhan', 'الأذان', 'عند دخول وقت كل صلاة'], ['fri', 'تنبيه ساعة الإجابة', 'يوم الجمعة، قبل المغرب بساعة'], ['kahf', 'تذكير سورة الكهف', 'صباح يوم الجمعة، بعد الشروق بساعة'], ['adhkar', 'تذكير الأذكار', 'بعد الفجر وبعد العصر بثلث ساعة'], ['vib', 'الاهتزاز عند العدّ', '']];
+    // khatmah reminder: today's pages from the first Quran pin with a goal
+    const kh = (window.dcKhatmahs ? window.dcKhatmahs() : []).find((k) => k && !k.finished);
+    const khHint = kh ? 'يذكّرك بوِرد اليوم من ختمتك في الأوقات التي تختارها' : 'ضع مدة للختمة من علامات تبويب القرآن';
+    const L = [['adhan', 'الأذان', 'عند دخول وقت كل صلاة'], ['fri', 'تنبيه ساعة الإجابة', 'يوم الجمعة، قبل المغرب بساعة'], ['kahf', 'تذكير سورة الكهف', 'صباح يوم الجمعة، بعد الشروق بساعة'], ['adhkar', 'تذكير الأذكار', 'بعد الفجر وبعد العصر بثلث ساعة'], ['khatmah', 'تذكير الختمة', khHint]];
+    const L2 = [['vib', 'الاهتزاز عند العدّ', '']];
+    const sync = () => { if (window.dcPush) window.dcPush.sync(); };
+    const times = Array.isArray(this.state.khatmahTimes) && this.state.khatmahTimes.length ? this.state.khatmahTimes : ['20:00'];
+    const setTimes = (t) => { this.setState({ khatmahTimes: t }); sync(); };
+    const mk = (l) => { const v = on[l[0]] !== false && (on[l[0]] || l[0] === 'adhan'); return { label: l[1], hint: l[2], track: v ? '#C08E58' : '#24170B', dot: v ? '#000000' : '#5A3A1C', knob: v ? '-18px' : '0px', flip: () => { this.setState({ on: Object.assign({}, on, { [l[0]]: !v }) }); if (l[0] !== 'vib') { if (l[0] === 'khatmah' && window.dcKhatmahSync) window.dcKhatmahSync(); else sync(); } } }; };
     return Object.assign(this.colorVals(), {
-      toggles: L.map((l) => { const v = on[l[0]] !== false && (on[l[0]] || l[0] === 'adhan'); return { label: l[1], hint: l[2], track: v ? '#C08E58' : '#24170B', dot: v ? '#000000' : '#5A3A1C', knob: v ? '-18px' : '0px', flip: () => { this.setState({ on: Object.assign({}, on, { [l[0]]: !v }) }); if (l[0] !== 'vib' && window.dcPush) window.dcPush.sync(); } }; }),
+      toggles: L.map(mk), toggles2: L2.map(mk),
+      khOn: on.khatmah === true, khCanAdd: times.length < 4,
+      khTimes: times.map((v, i) => ({ v, canDel: times.length > 1, set: (e) => { const x = e.target.value; if (/^\d\d:\d\d$/.test(x)) setTimes(times.map((y, j) => j === i ? x : y).sort()); }, del: () => setTimes(times.filter((_, j) => j !== i)) })),
+      khAdd: () => { const used = new Set(times); const c = ['06:00', '13:00', '17:00', '21:00', '22:00'].find((x) => !used.has(x)) || '12:00'; setTimes(times.concat([c]).sort()); },
       ...this.pushVals(),
       size: this.state.size, minO: this.state.size <= 90 ? 0.35 : 1, maxO: this.state.size >= 130 ? 0.35 : 1,
       bg24: this.state.h24 ? '#C08E58' : 'transparent', fg24: this.state.h24 ? '#000' : '#A8743F', bg12: this.state.h24 ? 'transparent' : '#C08E58', fg12: this.state.h24 ? '#A8743F' : '#000',
