@@ -1,7 +1,7 @@
 // dhikr app reminders: stores each phone's push subscription and sends prayer and adhkar reminders on time.
-// POST {action:'save', sub, lat, lng, tz, prefs}  -> upsert this phone
+// POST {action:'save', sub, lat, lng, tz, prefs, khatmah}  -> upsert this phone
 // POST {action:'remove', endpoint}                 -> forget this phone
-// POST {action:'tick'}                             -> called every minute by pg_cron; sends what is due
+// POST {action:'tick', key}                        -> called every minute by pg_cron (key = dhikr_config tick_key); sends what is due
 // POST {action:'test', endpoint}                   -> sends one test notification to this phone
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -82,6 +82,22 @@ function events(s: any, now: Date) {
   if (friday && p.kahf !== false) ev.push(["kahf", T.shuruq + 60, "سورة الكهف", "من قرأ سورة الكهف يوم الجمعة أضاء له من النور ما بين الجمعتين", "./#Quran"]);
   if (friday && p.fri !== false) ev.push(["fri", T.maghrib - 60, "ساعة الإجابة", "آخر ساعة من يوم الجمعة، فأكثر من الدعاء", "./#Dua"]);
   const day = L.y + "-" + L.m + "-" + L.d;
+  // khatmah goal (Quran tab): the phone sends {name, pagesToday, pct, daysLeft, day}
+  const k = s.khatmah;
+  if (p.khatmah === true && k && typeof k === "object") {
+    let n = Number(k.pagesToday) || 0;
+    const iso = L.y + "-" + String(L.m).padStart(2, "0") + "-" + String(L.d).padStart(2, "0");
+    if (typeof k.day === "string" && k.day !== iso) {
+      const gone = Math.round((Date.parse(iso) - Date.parse(k.day)) / 864e5);
+      const left = (Number(k.daysLeft) || 0) - (gone > 0 ? gone : 0);
+      n = left > 0 ? Math.ceil(604 * (1 - (Number(k.pct) || 0) / 100) / left) : 0;
+    }
+    const tms = Array.isArray(p.khatmahTimes) && p.khatmahTimes.length ? p.khatmahTimes : ["20:00"];
+    if (n > 0) for (const t of tms.slice(0, 4)) {
+      const m = /^(\d{1,2}):(\d{2})$/.exec(String(t)); if (!m) continue;
+      ev.push(["k" + t, +m[1] * 60 + +m[2], "ختمتك", (n === 1 ? "اقرأ صفحة" : n === 2 ? "اقرأ صفحتين" : "اقرأ " + n + (n <= 10 ? " صفحات" : " صفحة")) + " اليوم" + (k.name ? " · " + String(k.name).slice(0, 40) : ""), "./#Quran"]);
+    }
+  }
   return { ev, mins: L.mins, day };
 }
 
@@ -107,7 +123,8 @@ Deno.serve(async (req) => {
       const lat = Number(b.lat), lng = Number(b.lng);
       const row = { endpoint: String(s.endpoint).slice(0, 1000), p256dh: String(k.p256dh).slice(0, 200), auth: String(k.auth).slice(0, 100),
         lat: isFinite(lat) && Math.abs(lat) <= 90 ? lat : 24.71, lng: isFinite(lng) && Math.abs(lng) <= 180 ? lng : 46.68,
-        tz: typeof b.tz === "string" && b.tz.length < 64 ? b.tz : "Asia/Riyadh", prefs: typeof b.prefs === "object" && b.prefs ? b.prefs : {}, updated_at: new Date().toISOString() };
+        tz: typeof b.tz === "string" && b.tz.length < 64 ? b.tz : "Asia/Riyadh", prefs: typeof b.prefs === "object" && b.prefs ? b.prefs : {},
+        khatmah: typeof b.khatmah === "object" && b.khatmah && JSON.stringify(b.khatmah).length < 500 ? b.khatmah : null, updated_at: new Date().toISOString() };
       try { new Intl.DateTimeFormat("en", { timeZone: row.tz }); } catch { row.tz = "Asia/Riyadh"; }
       const { error } = await db.from("dhikr_subs").upsert(row, { onConflict: "endpoint" });
       if (error) throw error;
@@ -121,6 +138,8 @@ Deno.serve(async (req) => {
       return json({ ok: await send(data, "ذِكر", "التنبيهات تعمل على هذا الجهاز", "./#Home", "test") });
     }
     if (b.action === "tick") {
+      const { data: ck } = await db.from("dhikr_config").select("value").eq("key", "tick_key").maybeSingle();
+      if (!ck || b.key !== ck.value) return json({ error: "forbidden" }, 403);
       await vapid();
       const { data, error } = await db.from("dhikr_subs").select("*");
       if (error) throw error;
