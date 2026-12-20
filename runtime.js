@@ -318,7 +318,7 @@ function showError() {
 function paint() {
   fontScale = (Number(setting('size', 100)) || 100) / 100;
   fit();
-  setTheme(setting('theme', null), setting('light', false));
+  setTheme(setting('theme', null), isLight());
   if (!screens[current]) screens[current] = Object.assign(instantiate(current, {}, true), { __name: current });
   const inst = screens[current];
   if (HOOKS[current]?.props) inst.props = HOOKS[current].props();
@@ -529,7 +529,17 @@ window.dcResetToday = () => {
 // new day or new half of the day while the app stays open
 let lastDay = today();
 let lastMorning = isMorningNow();
+// Settings › الوضع: light, dark, or automatic (light from sunrise to maghrib)
+function isLight() {
+  const v = setting('light', false);
+  if (v !== 'auto') return !!v;
+  const T = todayTimes(), now = new Date();
+  return at(T.shuruq) <= now && now < at(T.maghrib);
+}
+window.dcIsLight = isLight;
+let lastLight = null;
 function checkClock() {
+  if (setting('light', false) === 'auto') { const l = isLight(); if (lastLight !== null && l !== lastLight) render(); lastLight = l; }
   const d = today(), m = isMorningNow();
   if (d !== lastDay) {
     lastDay = d; lastMorning = m;

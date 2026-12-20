@@ -91,15 +91,15 @@
         setLook({ [k]: Math.max(lo, Math.min(hi, (Number(setting(k, 100)) || 100) + Number(b.dataset.d))) });
       }));
     } else if (kind === 'look') {
-      const light = !!setting('light', false), t = setting('theme', null) || { h: 31, s: 0.45, l: 0.55 };
+      const mode = setting('light', false), light = window.dcIsLight ? window.dcIsLight() : !!mode, t = setting('theme', null) || { h: 31, s: 0.45, l: 0.55 };
       const P = (defs.Settings && defs.Settings.Component.PRESETS) || [['ذهبي', 31, 0.45, 0.55]];
       const hsl = (p) => 'hsl(' + p[1] + ', ' + Math.round(p[2] * 100) + '%, ' + Math.round(p[3] * 100) + '%)';
       const ring = light ? '#2B1E12' : '#F2E6D8', card = light ? '#F0E8DB' : '#0B0704';
       x.innerHTML = '<span class="lab">المظهر</span><div class="seg" role="group" aria-label="المظهر">'
-        + '<button data-l="1" aria-label="فاتح" aria-pressed="' + light + '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"></path></svg></button><button data-l="0" aria-label="داكن" aria-pressed="' + !light + '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.3 6.3 0 0 0 10.5 10.5z"></path></svg></button></div>'
+        + '<button data-l="1" aria-label="فاتح" aria-pressed="' + (mode === true) + '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"></path></svg></button><button data-l="a" aria-label="تلقائي حسب الوقت" aria-pressed="' + (mode === 'auto') + '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle"><circle cx="12" cy="12" r="7.5"></circle><path d="M12 4.5a7.5 7.5 0 0 1 0 15z" fill="currentColor" stroke="none"></path></svg></button><button data-l="0" aria-label="داكن" aria-pressed="' + (mode !== true && mode !== 'auto') + '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.3 6.3 0 0 0 10.5 10.5z"></path></svg></button></div>'
         + '<span class="lab">اللون الرئيسي</span><div class="sw" role="group" aria-label="اللون الرئيسي">'
         + P.map((p, k) => { const on = p[1] === t.h && p[2] === t.s; return '<button data-p="' + k + '" aria-label="' + p[0] + '" aria-pressed="' + on + '"><span style="background:' + hsl(p) + ';box-shadow:' + (on ? '0 0 0 2px ' + card + ', 0 0 0 4px ' + ring : 'none') + '"></span></button>'; }).join('') + '</div>';
-      x.querySelectorAll('[data-l]').forEach((b) => b.addEventListener('click', () => setLook({ light: b.dataset.l === '1' })));
+      x.querySelectorAll('[data-l]').forEach((b) => b.addEventListener('click', () => setLook({ light: b.dataset.l === 'a' ? 'auto' : b.dataset.l === '1' })));
       x.querySelectorAll('[data-p]').forEach((b) => b.addEventListener('click', () => { const p = P[+b.dataset.p]; setLook({ theme: { h: p[1], s: p[2], l: p[3] }, mapOpen: false }); }));
     } else x.innerHTML = '';
   }
@@ -173,7 +173,7 @@
     if (!box) return;
     const st = STEPS[i], ring = box.querySelector('.ring'), tip = box.querySelector('.tip');
     const W = window.innerWidth, H = window.innerHeight;
-    box.classList.toggle('light', !!setting('light', false));
+    box.classList.toggle('light', window.dcIsLight ? window.dcIsLight() : !!setting('light', false));
     ring.classList.toggle('clear', !!st.look);
     ring.classList.toggle('dark', !st.at && !st.look);
     const el = typeof st.at === 'function' ? st.at() : st.at ? $(st.at) : null;
