@@ -82,15 +82,16 @@ function events(s: any, now: Date) {
   if (friday && p.kahf !== false) ev.push(["kahf", T.shuruq + 60, "سورة الكهف", "من قرأ سورة الكهف يوم الجمعة أضاء له من النور ما بين الجمعتين", "./#Quran"]);
   if (friday && p.fri !== false) ev.push(["fri", T.maghrib - 60, "ساعة الإجابة", "آخر ساعة من يوم الجمعة، فأكثر من الدعاء", "./#Dua"]);
   const day = L.y + "-" + L.m + "-" + L.d;
-  // khatmah goal (Quran tab): the phone sends {name, pagesToday, pct, daysLeft, day}
+  // khatmah goal (Quran tab): the phone sends {name, pagesToday, perDay, pct, daysLeft, day}
   const k = s.khatmah;
   if (p.khatmah === true && k && typeof k === "object") {
     let n = Number(k.pagesToday) || 0;
     const iso = L.y + "-" + String(L.m).padStart(2, "0") + "-" + String(L.d).padStart(2, "0");
     if (typeof k.day === "string" && k.day !== iso) {
+      // stale summary (app not opened today): a new day's target is perDay, while the goal lasts
       const gone = Math.round((Date.parse(iso) - Date.parse(k.day)) / 864e5);
       const left = (Number(k.daysLeft) || 0) - (gone > 0 ? gone : 0);
-      n = left > 0 ? Math.ceil(604 * (1 - (Number(k.pct) || 0) / 100) / left) : 0;
+      n = left > 0 ? (Number(k.perDay) || Math.ceil(604 * (1 - (Number(k.pct) || 0) / 100) / left)) : 0;
     }
     const tms = Array.isArray(p.khatmahTimes) && p.khatmahTimes.length ? p.khatmahTimes : ["20:00"];
     if (n > 0) for (const t of tms.slice(0, 4)) {
