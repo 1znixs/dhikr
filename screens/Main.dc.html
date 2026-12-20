@@ -30,7 +30,7 @@ button{font:inherit}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}.fin-c,.fin-t{stroke-dashoffset:0}}
 </style>
 </helmet>
-<div dir="rtl" onTouchStart="{{ swipeStart }}" onTouchEnd="{{ swipeEnd }}" style="width: 390px; height: 844px; box-sizing: border-box; background: #000000; color: {{accent}}; font-family: 'Changa', system-ui, sans-serif; display: flex; flex-direction: column; padding: 52px 20px 104px; position: relative; touch-action: pan-y">
+<div dir="rtl" onTouchStart="{{ swipeStart }}" onTouchEnd="{{ swipeEnd }}" style="width: 390px; height: 844px; box-sizing: border-box; background: #000000; color: {{accent}}; font-family: 'Changa', system-ui, sans-serif; display: flex; flex-direction: column; padding: 52px 20px 90px; position: relative; touch-action: pan-y">
   <div style="display: flex; justify-content: space-between; align-items: center">
     <h1 style="margin: 0; font-size: 26px; font-weight: 600">{{ setTitle }}</h1>
     <span dir="ltr" style="font-family: 'Chakra Petch', sans-serif; font-size: 14px; color: #A8743F; letter-spacing: 1px">{{ position }}</span>
@@ -61,7 +61,8 @@ button{font:inherit}
     </div>
 
     <div style="display: flex; flex-direction: column; align-items: center; gap: 14px">
-      <button onClick="{{ tap }}" aria-label="عدّ" style="align-self: stretch; margin: 0 -20px; min-height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: none; border: none; padding: 36px 0 0; cursor: pointer; touch-action: manipulation; color: {{accent}}">
+      <button onClick="{{ tap }}" aria-label="عدّ" style="align-self: stretch; margin: 0 -20px; min-height: 262px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 12px; background: none; border: none; padding: 4px 0 0; cursor: pointer; touch-action: manipulation; color: {{accent}}">
+        <span style="display: block; padding: 0 12px; font-size: 14px; color: #A8743F; text-align: center; max-width: 330px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ nextLabel }} <span style="font-size: 17px; font-weight: 500; color: #C08E58">{{ nextText }}</span></span>
         <span class="ring" style="position: relative; width: 202px; height: 202px; border-radius: 50%; background: #070604; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
         <span class="ripple" aria-hidden="true" style="position: absolute; inset: 6px; border-radius: 50%; border: 1.5px solid #C08E58; opacity: 0; pointer-events: none"></span>
         <svg width="202" height="202" viewBox="0 0 202 202" aria-hidden="true" style="position: absolute; inset: 0; transform: rotate(-90deg)">
@@ -73,7 +74,6 @@ button{font:inherit}
           <span style="font-size: 14px; color: #A8743F">من <span dir="ltr" style="font-family: 'Chakra Petch', sans-serif">{{ item.target }}</span></span>
         </span>
         </span>
-        <span style="display: block; padding: 0 12px; font-size: 14px; color: #A8743F; text-align: center; max-width: 330px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ nextLabel }} <span style="font-size: 17px; font-weight: 500; color: #C08E58">{{ nextText }}</span></span>
       </button>
     </div>
   </sc-if>
