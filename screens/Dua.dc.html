@@ -49,13 +49,6 @@ button{font:inherit}
           <button role="tab" aria-selected="{{ s.sel }}" data-on="{{ s.on }}" onClick="{{ s.pick }}" style="flex-shrink: 0; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid {{ s.bd }}; background: {{ s.bg }}; color: {{ s.fg }}; font-size: 14px; font-weight: {{ s.fw }}; white-space: nowrap; cursor: pointer; transition: background 0.2s ease, color 0.2s ease">{{ s.t }}</button>
         </sc-for>
       </div>
-      <sc-if value="{{ hasSits }}" hint-placeholder-val="{{ true }}">
-        <div data-dua-sits="" class="dua-bar" role="tablist" aria-label="المواقف" style="display: flex; gap: 20px; overflow-x: auto; margin: 0 -20px; padding: 0 20px; border-bottom: 1px solid #1A1008">
-          <sc-for list="{{ sits }}" as="m" hint-placeholder-count="3">
-            <button role="tab" aria-selected="{{ m.sel }}" data-on="{{ m.on }}" onClick="{{ m.pick }}" style="flex-shrink: 0; min-height: 44px; padding: 0; background: none; border: none; border-bottom: 2px solid {{ m.line }}; margin-bottom: -1px; color: {{ m.fg }}; font-size: 14px; white-space: nowrap; cursor: pointer">{{ m.t }}</button>
-          </sc-for>
-        </div>
-      </sc-if>
     </sc-if>
   </div>
 
@@ -115,6 +108,9 @@ button{font:inherit}
       <div style="display: flex; flex-direction: column; animation: {{ anim }}">
         <sc-for list="{{ items }}" as="d" hint-placeholder-count="3">
           <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 18px 0; border-bottom: 1px solid #1A1008">
+            <sc-if value="{{ d.sit }}" hint-placeholder-val="{{ false }}">
+              <span style="font-size: 12px; color: #E9B27A; background: #1A1008; border-radius: 999px; padding: 3px 12px">{{ d.sit }}</span>
+            </sc-if>
             <sc-if value="{{ d.tag }}" hint-placeholder-val="{{ true }}">
               <span style="font-size: 12px; line-height: 1.6; color: #A8743F; border: 1px solid #3D2612; border-radius: 14px; padding: 3px 12px">{{ d.tag }}</span>
             </sc-if>
@@ -135,7 +131,7 @@ button{font:inherit}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { open: null, sub: 0, sit: 0, q: '', flip: false }; }
+  constructor(props) { super(props); this.state = { open: null, sub: 0, q: '', flip: false }; }
   // Category > sub-category > situation > duas. Every dua is from the Quran (Tanzil text), Sahih al-Bukhari,
   // Sahih Muslim, or a hadith in the Sunan graded sahih/hasan by al-Albani; each carries its reference link.
   // Hadith wording is copied from the collections; src/url point to sunnah.com or quran.com.
@@ -162,9 +158,9 @@ class Component extends DCLogic {
     const groups = [];
     hits.forEach((x) => {
       let g = groups[groups.length - 1];
-      if (!g || g.ci !== x.ci) { const c = Component.DATA[x.ci]; g = { ci: x.ci, t: c.t, d: c.d, subs: [], n: 0, open: () => this.show(c.k, 0, 0) }; groups.push(g); }
+      if (!g || g.ci !== x.ci) { const c = Component.DATA[x.ci]; g = { ci: x.ci, t: c.t, d: c.d, subs: [], n: 0, open: () => this.show(c.k, 0) }; groups.push(g); }
       let s = g.subs[g.subs.length - 1];
-      if (!s || s.si !== x.si) { const sb = Component.DATA[x.ci].subs[x.si], k = Component.DATA[x.ci].k, si = x.si, mi = x.mi; s = { si, t: sb.t, items: [], open: () => this.show(k, si, mi) }; g.subs.push(s); }
+      if (!s || s.si !== x.si) { const sb = Component.DATA[x.ci].subs[x.si], k = Component.DATA[x.ci].k, si = x.si; s = { si, t: sb.t, items: [], open: () => this.show(k, si) }; g.subs.push(s); }
       s.items.push(Object.assign({}, x.d, { sit: x.sit })); g.n++;
     });
     groups.forEach((g) => { g.n = Component.count(g.n, 'دعاء واحد', 'دعاءان', 'أدعية', 'دعاءً'); });
@@ -176,16 +172,16 @@ class Component extends DCLogic {
     if (this.state.q) { this.setState({ q: '', flip: !this.state.flip }); return true; }
     return false;
   }
-  show(k, sub, sit) {
-    this.setState({ open: k, sub: sub || 0, sit: sit || 0, flip: !this.state.flip });
+  show(k, sub) {
+    this.setState({ open: k, sub: sub || 0, flip: !this.state.flip });
     this.reveal(true);
   }
-  pick(sub, sit) { this.setState({ sub, sit }); this.reveal(true); }
-  // after a change: scroll the list to the top and keep the active chip and tab in view
+  pick(sub) { this.setState({ sub }); this.reveal(true); }
+  // after a change: scroll the list to the top and keep the active chip in view
   reveal(top) {
     requestAnimationFrame(() => {
       const s = document.querySelector('[data-dua-scroll]'); if (s && top) s.scrollTop = 0;
-      ['[data-dua-subs]', '[data-dua-sits]'].forEach((sel) => {
+      ['[data-dua-subs]'].forEach((sel) => {
         const bar = document.querySelector(sel), on = bar && bar.querySelector('[data-on]');
         if (on) { const b = bar.getBoundingClientRect(), r = on.getBoundingClientRect(); if (r.left < b.left + 20 || r.right > b.right - 20) bar.scrollBy({ left: (r.left + r.right) / 2 - (b.left + b.right) / 2, behavior: 'smooth' }); }
       });
@@ -204,21 +200,18 @@ class Component extends DCLogic {
       cats: D.map((c) => ({ t: c.t, d: c.d, n: Component.count(c.subs.length, 'قسم واحد', 'قسمان', 'أقسام', 'قسمًا'), open: () => this.show(c.k) })),
       groups: res ? res.groups : [], none: !!res && !res.total,
       found: res && res.total ? Component.count(res.total, 'دعاء واحد', 'دعاءان', 'أدعية', 'دعاءً') : '',
-      subs: [], sits: [], hasSits: false, items: []
+      subs: [], items: []
     };
     if (!cur) return base;
     const si = Math.min(st.sub, cur.subs.length - 1), sub = cur.subs[si];
-    const mi = Math.min(st.sit, sub.sits.length - 1), sit = sub.sits[mi];
     base.subs = cur.subs.map((s, i) => {
       const on = i === si;
-      return { t: s.t, on, sel: on ? 'true' : 'false', bg: on ? '#C08E58' : 'transparent', fg: on ? '#000000' : '#C08E58', bd: on ? '#C08E58' : '#3D2612', fw: on ? 600 : 400, pick: () => this.pick(i, 0) };
+      return { t: s.t, on, sel: on ? 'true' : 'false', bg: on ? '#C08E58' : 'transparent', fg: on ? '#000000' : '#C08E58', bd: on ? '#C08E58' : '#3D2612', fw: on ? 600 : 400, pick: () => this.pick(i) };
     });
-    base.hasSits = sub.sits.length > 1;
-    base.sits = sub.sits.map((m, i) => {
-      const on = i === mi;
-      return { t: m.t, on, sel: on ? 'true' : 'false', fg: on ? '#C08E58' : '#A8743F', line: on ? '#C08E58' : 'transparent', pick: () => this.pick(si, i) };
-    });
-    base.items = sit.items.map((d) => Object.assign({}, d, { size: d.quran ? '22px' : '21px' }));
+    // every situation's duas in one list; a small label marks where each situation starts
+    const many = sub.sits.length > 1;
+    base.items = [];
+    sub.sits.forEach((m) => m.items.forEach((d, j) => base.items.push(Object.assign({}, d, { sit: many && j === 0 ? m.t : '', size: d.quran ? '22px' : '21px' }))));
     return base;
   }
 }
