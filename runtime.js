@@ -120,7 +120,8 @@ const DAILY = { Main: ['i', 'count', 'done'], Home: ['done'], Tasbih: ['counts']
 const TRANSIENT = ['hold', 'pick', 'menu', 'confirmDel', 'editing', 'nav', 'scene', 'view', 'q', 'adding', 'draft', 'upto', 'vis', 'open', 't', 'undo', 'confirmReset', 'resetDone', 'moving', 'visA', 'mapOpen', 'prog', 'goalFor', 'goalDays'];
 const HOOKS = {
   Home: {
-    props: () => ({ clock: setting('h24', false) ? '24' : '12', friday: new Date().getDay() === 5, times: todayTimes(), night: nightTimes() }),
+    props: () => ({ clock: setting('h24', false) ? '24' : '12', friday: new Date().getDay() === 5, times: todayTimes(), night: nightTimes(),
+      ui: Math.max(1, Math.min(1.2, (Number(setting('ui', 100)) || 100) / 100)), text: fontScale }),
   },
   Dua: { init: (inst) => { Object.assign(inst.state, { open: null, q: '' }); } },   // the tab always opens on the grid, search cleared
   Main: {

@@ -140,7 +140,7 @@ class Component extends DCLogic {
   static norm(s) {
     return String(s).replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
       .replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
-      .toLowerCase().replace(/[^\u0621-\u064Aa-z0-9]+/g, ' ').trim();
+      .replace(/[٠-٩]/g, (x) => x.charCodeAt(0) - 1632).toLowerCase().replace(/[^\u0621-\u064Aa-z0-9]+/g, ' ').trim();
   }
   static index() {
     if (Component._ix) return Component._ix;
@@ -153,7 +153,8 @@ class Component extends DCLogic {
   static count(n, one, two, few, many) { return n === 1 ? one : n === 2 ? two : n <= 10 ? n + ' ' + few : n + ' ' + many; }
   search(q) {
     const words = Component.norm(q).split(' ').filter(Boolean);
-    if (!words.length) return null;
+    // only symbols typed: nothing can match, so say so instead of showing the grid
+    if (!words.length) return q.trim() ? { groups: [], total: 0 } : null;
     const hits = Component.index().filter((x) => words.every((w) => x.hay.includes(w)));
     const groups = [];
     hits.forEach((x) => {
@@ -161,7 +162,8 @@ class Component extends DCLogic {
       if (!g || g.ci !== x.ci) { const c = Component.DATA[x.ci]; g = { ci: x.ci, t: c.t, d: c.d, subs: [], n: 0, open: () => this.show(c.k, 0) }; groups.push(g); }
       let s = g.subs[g.subs.length - 1];
       if (!s || s.si !== x.si) { const sb = Component.DATA[x.ci].subs[x.si], k = Component.DATA[x.ci].k, si = x.si; s = { si, t: sb.t, items: [], open: () => this.show(k, si) }; g.subs.push(s); }
-      s.items.push(Object.assign({}, x.d, { sit: x.sit })); g.n++;
+      // a label that only repeats the heading is left out
+      s.items.push(Object.assign({}, x.d, { sit: x.sit === s.t ? '' : x.sit })); g.n++;
     });
     groups.forEach((g) => { g.n = Component.count(g.n, 'دعاء واحد', 'دعاءان', 'أدعية', 'دعاءً'); });
     return { groups, total: hits.length };

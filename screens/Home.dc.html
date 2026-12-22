@@ -27,20 +27,20 @@ button{font:inherit}
     <div style="position: absolute; inset: 0"><dc-import name="Scene" scene="{{ sceneKey }}" crop="{{ crop }}" hint-size="390px,250px"></dc-import></div>
 
     <div style="position: absolute; inset: 0; padding: 14px 28px 0; display: flex; flex-direction: column; align-items: center; gap: 2px; mix-blend-mode: difference; pointer-events: none">
-      <span style="font-size: 20px; font-weight: 500; color: #FFFFFF">{{ sc.dayLine }}</span>
+      <span style="font-size: {{ fs.day }}px; font-weight: 500; white-space: nowrap; color: #FFFFFF">{{ sc.dayLine }}</span>
       <span style="font-size: 14px; font-weight: 500; margin-top: 10px; color: #FFFFFF">{{ sc.next }} بعد</span>
       <span dir="ltr" style="font-family: 'Chakra Petch', sans-serif; font-weight: 300; font-size: 44px; line-height: 1.05; letter-spacing: 2px; color: #FFFFFF">{{ sc.left }}</span>
     </div>
     <a href="Settings.dc.html" aria-label="الإعدادات" style="position: absolute; top: 10px; right: 12px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #FFFFFF; mix-blend-mode: difference; z-index: 2"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></a></div>
 
   <div style="height: 1px; background: #3D2612; margin: 0 20px; flex-shrink: 0"></div>
-  <div data-tour="prayers" style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 12px 12px 0; position: relative">
+  <div data-tour="prayers" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 12px 12px 0; position: relative">
     <sc-for list="{{ prayers }}" as="p" hint-placeholder-count="6">
       <div style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0 0 8px; border-radius: 14px; background: {{ p.bg }}; box-shadow: inset 0 0 0 1px {{ p.ring }}; color: {{ p.fg }}; transition: color 0.2s, background 0.2s">
         <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true" style="margin: 2px 0 2px; opacity: {{ p.mark }}"><path d="M1 1.5 L6 6.5 L11 1.5" fill="none" stroke="#E9B27A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-        <span style="font-size: 14px; font-weight: {{ p.fw }}; white-space: nowrap">{{ p.name }}</span>
-        <span dir="ltr" style="font-family: 'Chakra Petch', sans-serif; font-size: 16px; font-weight: {{ p.fw }}; white-space: nowrap">{{ p.time }}<span style="font-family: 'Changa', sans-serif; font-size: 10px; color: #A8743F; margin-left: 2px">{{ p.ap }}</span></span>
-        <span style="font-size: 11px; color: {{ p.subFg }}; font-weight: {{ p.subFw }}; min-height: 15px; white-space: nowrap">{{ p.after }}<span dir="ltr" style="font-family: 'Chakra Petch', sans-serif">{{ p.left }}</span></span>
+        <span style="font-size: {{ fs.name }}px; font-weight: {{ p.fw }}; white-space: nowrap">{{ p.name }}</span>
+        <span dir="ltr" style="font-family: 'Chakra Petch', sans-serif; font-size: {{ fs.time }}px; font-weight: {{ p.fw }}; white-space: nowrap">{{ p.time }}<span style="font-family: 'Changa', sans-serif; font-size: {{ fs.ap }}px; color: #A8743F; margin-left: 2px">{{ p.ap }}</span></span>
+        <span style="font-size: {{ fs.sub }}px; color: {{ p.subFg }}; font-weight: {{ p.subFw }}; min-height: 15px; white-space: nowrap; text-align: center">{{ p.after }}<span dir="ltr" style="display: {{ fs.subLine }}; font-family: 'Chakra Petch', sans-serif">{{ p.left }}</span></span>
       </div>
     </sc-for>
 </div>
@@ -57,10 +57,10 @@ button{font:inherit}
         <div style="position: absolute; top: -4px; bottom: -4px; right: 50%; width: 1.5px; background: #8E6334"></div>
         <div style="position: absolute; top: -4px; bottom: -4px; right: 66.67%; width: 1.5px; background: #E9B27A"></div>
       </div>
-      <div style="position: relative; height: 34px; font-size: 11px; color: #A8743F">
+      <div style="position: relative; height: {{ fs.nightH }}px; font-size: 11px; color: #A8743F">
         <span style="position: absolute; right: 0; top: 0; text-align: right">المغرب<br><span dir="ltr" style="font-family: 'Chakra Petch', sans-serif">{{ nt.start.time }}<span style="font-family: 'Changa', sans-serif; font-size: 10px; margin-left: 2px">{{ nt.start.ap }}</span></span></span>
         <span style="position: absolute; right: 50%; top: 0; transform: translateX(50%); text-align: center">منتصف الليل<br><span dir="ltr" style="font-family: 'Chakra Petch', sans-serif">{{ nt.mid.time }}<span style="font-family: 'Changa', sans-serif; font-size: 10px; margin-left: 2px">{{ nt.mid.ap }}</span></span></span>
-        <span style="position: absolute; right: 83.33%; top: 0; transform: translateX(50%); text-align: center; white-space: nowrap; color: #E9B27A">الثلث الأخير<br><span dir="ltr" style="font-family: 'Chakra Petch', sans-serif">{{ nt.third.time }}<span style="font-family: 'Changa', sans-serif; font-size: 10px; margin-left: 2px">{{ nt.third.ap }}</span></span></span>
+        <span style="position: absolute; right: 66.67%; top: 0; text-align: right; white-space: nowrap; color: #E9B27A">الثلث الأخير<br><span dir="ltr" style="font-family: 'Chakra Petch', sans-serif">{{ nt.third.time }}<span style="font-family: 'Changa', sans-serif; font-size: 10px; margin-left: 2px">{{ nt.third.ap }}</span></span></span>
       </div>
     </div>
   </sc-if>
@@ -180,6 +180,11 @@ class Component extends DCLogic {
     const sc = Object.assign({}, S[key], { next: nx[0][1], left: two(Math.floor(sec / 3600)) + ':' + two(Math.floor(sec / 60) % 60) + ':' + two(sec % 60), dayLine: 'يوم ' + days[now.getDay()] });
     const pts = [[30,40,1],[70,90,0.8],[110,30,1.2],[150,70,0.7],[200,25,1],[240,95,0.9],[260,45,0.7],[330,120,1],[360,40,1.2],[20,140,0.8],[90,170,0.6],[175,130,1],[220,160,0.7],[350,180,0.8],[130,110,0.6],[285,20,0.8],[50,200,0.7],[380,90,0.6]];
     const stars = pts.map((p, i) => ({ x: p[0], y: p[1], r: p[2], o: (sc.starO * (0.4 + (i % 3) * 0.3)).toFixed(2) }));
+    // larger text and interface sizes: the six prayers always share the screen's width, so their text
+    // grows only as far as its column (px = widest text at the base size), and the day name stays clear of the sun and moon
+    const ui = this.props.ui || 1, text = this.props.text || 1, col = (390 / ui - 44) / 6, big = ui > 1 || text > 1;
+    const cap = (size, px, room) => +(size * Math.min(1, room / (px * text))).toFixed(2);
+    const fs = { day: cap(20, 112, 2 * (195 / ui - 107)), name: cap(14, 46, col), time: cap(16, 58, col), ap: cap(10, 58, col), sub: big ? cap(11, 46, col) : 11, subLine: big ? 'block' : 'inline', nightH: Math.round(34 * text) };
     const h24 = this.props.clock === '24';
     const fmt = (t) => { if (h24) return [t, '']; let [h, m] = t.split(':').map(Number); const ap = h < 12 ? 'ص' : 'م'; h = h % 12 || 12; return [h + ':' + String(m).padStart(2, '0'), ap]; };
     const prayers = P.map((p) => { const on = p[0] === key, diff = at(p[2]) - now, [time, ap] = fmt(p[2]);
@@ -207,7 +212,8 @@ class Component extends DCLogic {
     const pl = (k) => k === 1 ? 'صفحة واحدة' : k === 2 ? 'صفحتين' : k <= 10 ? k + ' صفحات' : k + ' صفحة';
     const dl = (k) => k === 1 ? 'يوم واحد' : k === 2 ? 'يومان' : k <= 10 ? k + ' أيام' : k + ' يومًا';
     const khatmahs = (window.dcKhatmahs ? window.dcKhatmahs() : []).filter(Boolean).map((k, i, all) => ({
-      title: 'ختمة' + (k.name ? ' «' + k.name + '»' : all.length > 1 ? ' ' + (i + 1) : ''),
+      // a name that already says ختمة (ختمة رمضان، ختمتي) stands on its own
+      title: /^(ال)?ختم[ةهت]/.test((k.name || '').replace(/[\u064B-\u0652]/g, '')) ? k.name : 'ختمة' + (k.name ? ' «' + k.name + '»' : all.length > 1 ? ' ' + (i + 1) : ''),
       pct: k.pct + '%', color: k.color || '#2F6B4A',
       line: k.finished ? 'ما شاء الله، أتممت الختمة' : (k.todayLeft ? 'اقرأ ' + pl(k.todayLeft) + ' اليوم' : 'أتممت وِرد اليوم') + (k.late ? ' · انتهت المدة' : ' · لتختم خلال ' + dl(k.daysLeft)),
       fg: k.todayLeft && !k.finished ? '#C08E58' : '#A8743F'
@@ -221,7 +227,7 @@ class Component extends DCLogic {
     const nt = { start: tp(N.start), mid: tp(N.mid), third: tp(N.third),
       pct: Math.max(0, Math.min(100, (nowMs - N.start) / (N.end - N.start) * 100)).toFixed(1),
       head: inThird ? 'الثلث الأخير الآن، الفجر بعد' : nowMs < N.mid ? 'منتصف الليل بعد' : 'الثلث الأخير بعد', headLeft: inThird ? cd(N.end - nowMs) : cd((nowMs < N.mid ? N.mid : N.third) - nowMs) };
-    return { sc, sceneKey: key, prayers, khatmahs, nt, nightOn: inNight, crop: 110, skyH: 216, factLabel: Component.FACT_LABEL[season], fact: facts[this.state.fact % facts.length], nextFact: () => flip(1), fcStart, fcEnd, fcAnim: this._fc ? this._fc + ' 0.42s cubic-bezier(.2,.8,.2,1)' : 'none',
+    return { sc, fs, sceneKey: key, prayers, khatmahs, nt, nightOn: inNight, crop: 110, skyH: 216, factLabel: Component.FACT_LABEL[season], fact: facts[this.state.fact % facts.length], nextFact: () => flip(1), fcStart, fcEnd, fcAnim: this._fc ? this._fc + ' 0.42s cubic-bezier(.2,.8,.2,1)' : 'none',
       peek: facts[(this.state.fact + 1) % facts.length].text, factPos: (this.state.fact % facts.length + 1) + ' / ' + facts.length, friday, sunan, fridayDone: L.filter((l) => d[l[0]]).length, isMorningSet: morning, isEveningSet: !morning, adhkarLabel: morning ? 'أذكار الصباح' : 'أذكار المساء' };
   }
 }

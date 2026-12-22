@@ -171,7 +171,6 @@ class Component extends DCLogic {
           else if (s.i > 0) this.setState({ i: s.i - 1, count: 0 });
         }
       },
-      toggleTime: () => this.setState({ morning: !s.morning, i: 0, count: 0, done: false }),
       restart: () => this.setState({ i: 0, count: 0, done: false })
     };
   }

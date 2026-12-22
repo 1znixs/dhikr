@@ -96,7 +96,7 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
             <button onClick="{{ draftPlus }}" aria-label="أكثر" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #3D2612; background: none; color: #C08E58; font-size: 20px; cursor: pointer">+</button>
           </span>
         </div>
-        <button onClick="{{ add }}" style="border: none; border-radius: 16px; background: {{ addBg }}; color: {{ addFg }}; min-height: 52px; font-size: 17px; font-weight: 600; cursor: pointer">إضافة</button>
+        <button onClick="{{ add }}" disabled="{{ addOff }}" style="border: none; border-radius: 16px; background: {{ addBg }}; color: {{ addFg }}; min-height: 52px; font-size: 17px; font-weight: 600; cursor: pointer">إضافة</button>
       </div>
     </sc-if>
   </sc-if>
@@ -162,9 +162,10 @@ class Component extends DCLogic {
   }
   renderVals() {
     const C = Component, s = this.state, c = s.counts, ed = s.editing, list = s.list;
-    const setList = (fn) => this.setState({ list: list.map(fn) });
-    // steps of 1 up to 100, then whole tens (100, 110, 120…) in both directions
-    const step = (v, d) => { v = Number(v) || 0; return Math.max(1, d > 0 ? (v < 100 ? v + 1 : Math.floor(v / 10) * 10 + 10) : (v <= 100 ? v - 1 : Math.ceil(v / 10) * 10 - 10)); };
+    // changes start from this.state, not the last drawn values, so quick taps in one frame all count
+    const setList = (fn) => this.setState({ list: this.state.list.map(fn) });
+    // steps of 1 up to 100, then whole tens (100, 110, 120…) in both directions, up to 9999
+    const step = (v, d) => { v = Number(v) || 0; return Math.min(9999, Math.max(1, d > 0 ? (v < 100 ? v + 1 : Math.floor(v / 10) * 10 + 10) : (v <= 100 ? v - 1 : Math.ceil(v / 10) * 10 - 10))); };
     // delete and restore can be undone for a few seconds
     const withUndo = (patch, text) => { clearTimeout(this._undoT); this._undoT = setTimeout(() => this.setState({ undo: null }), 5000); this.setState(Object.assign({ undo: { list, text } }, patch)); };
     const items = list.map((x) => {
@@ -197,19 +198,19 @@ class Component extends DCLogic {
       setAr: (e) => this.setState({ draft: { ar: e.target.value, t: d.t } }),
       // the box may be empty while typing; "إضافة" stays disabled until there's a number
       setT: (e) => { const v = parseInt(e.target.value, 10); this.setState({ draft: { ar: d.ar, t: isNaN(v) ? '' : Math.min(9999, Math.max(1, v)) } }); },
-      draftMinus: () => this.setState({ draft: { ar: d.ar, t: step(d.t, -1) } }),
-      draftPlus: () => this.setState({ draft: { ar: d.ar, t: step(d.t, 1) } }),
-      addBg: ok ? '#C08E58' : '#24170B', addFg: ok ? '#000' : '#6B4A2A',
-      add: () => { if (!ok) return; this.setState({ list: list.concat([{ id: 'c' + Date.now(), ar: d.ar.trim(), t: Number(d.t) }]), adding: false }); },
+      draftMinus: () => this.setState({ draft: { ar: d.ar, t: step(this.state.draft.t, -1) } }),
+      draftPlus: () => this.setState({ draft: { ar: d.ar, t: step(this.state.draft.t, 1) } }),
+      addOff: !ok, addBg: ok ? '#C08E58' : '#24170B', addFg: ok ? '#000' : '#6B4A2A',
+      add: () => { if (!ok || !this.state.adding) return; this.setState({ list: list.concat([{ id: 'c' + Date.now(), ar: d.ar.trim(), t: Number(d.t) }]), adding: false }); },
       back: () => this.setState({ open: null }),
       tap: () => {
         const x = list.find((y) => y.id === s.open); if (!x) return;
-        const n = (c[x.id] || 0) + 1;
+        const now = this.state.counts, n = (now[x.id] || 0) + 1;
         this.vibrate(n === x.t ? [40, 60, 40] : 15);
         if (window.dcReward) window.dcReward(n === x.t ? 'full' : 'tick');
-        this.setState({ counts: Object.assign({}, c, { [x.id]: n > x.t ? 1 : n }) });
+        this.setState({ counts: Object.assign({}, now, { [x.id]: n > x.t ? 1 : n }) });
       },
-      reset: () => this.setState({ counts: Object.assign({}, c, { [s.open]: 0 }) })
+      reset: () => this.setState({ counts: Object.assign({}, this.state.counts, { [s.open]: 0 }) })
     };
   }
 }

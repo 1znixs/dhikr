@@ -59,7 +59,7 @@ input::placeholder{color:#8E6334}
                 </button>
               </sc-if>
               <sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
-                <button onClick="{{ toggleEdit }}" style="border: none; border-radius: 999px; background: #C08E58; color: #000; padding: 4px 16px; min-height: 44px; font-size: 14px; font-weight: 600; cursor: pointer">تم</button>
+                <button onClick="{{ toggleEdit }}" disabled="{{ doneOff }}" style="border: none; border-radius: 999px; background: {{ doneBg }}; color: {{ doneFg }}; padding: 4px 16px; min-height: 44px; font-size: 14px; font-weight: 600; cursor: pointer">تم</button>
               </sc-if>
               <span style="font-size: 14px; color: #A8743F">علاماتي</span>
             </div>
@@ -83,7 +83,7 @@ input::placeholder{color:#8E6334}
               <sc-for list="{{ pins }}" as="p" hint-placeholder-count="3">
                 <div style="display: flex; flex-direction: column; gap: 8px; padding: 10px; border-bottom: 1px solid #24170B">
                   <div style="display: flex; align-items: center; gap: 8px">
-                    <input value="{{ p.rawName }}" onInput="{{ p.rename }}" aria-label="اسم العلامة" style="flex: 1; min-width: 0; background: #000; border: 1px solid #3D2612; border-radius: 10px; padding: 6px 10px; color: #C08E58; font-size: 14px; outline: none">
+                    <input value="{{ p.rawName }}" onInput="{{ p.rename }}" placeholder="اكتب اسمًا" aria-label="اسم العلامة" style="flex: 1; min-width: 0; background: #000; border: 1px solid #3D2612; border-radius: 10px; padding: 6px 10px; color: #C08E58; font-size: 14px; outline: none">
                     <button onClick="{{ p.del }}" style="border: 1px solid #3D2612; border-radius: 10px; background: {{ p.delBg }}; color: {{ p.delCol }}; padding: 6px 10px; min-height: 44px; font-size: 12px; cursor: pointer; white-space: nowrap">{{ p.delLabel }}</button>
                   </div>
                   <div style="display: flex; gap: 10px; padding-right: 2px">
@@ -333,6 +333,7 @@ class Component extends DCLogic {
     const pins = s.pins, act = pins[s.active] || pins[0];
     const juzOf = (sn, an) => { let j = 1; C.JUZ_AT.forEach(([js, ja], i) => { if (sn > js || (sn === js && an >= ja)) j = i + 1; }); return j; };
     const pinName = (p, i) => (p.name || '').trim() || 'علامة ' + (i + 1);
+    const unnamed = pins.some((p) => !(p.name || '').trim());
     // blank names (renamed to nothing) get a default name when editing ends
     const fixNames = () => pins.map((p, i) => (p.name || '').trim() ? p : Object.assign({}, p, { name: pinName(p, i) }));
     const pinVals = pins.map((p, i) => {
@@ -491,6 +492,8 @@ class Component extends DCLogic {
       activeName: pinName(act, pins.indexOf(act)), activeColor: act.color,
       menu: s.menu, chevron: s.menu ? 'rotate(180deg)' : 'none',
       editing: s.editing, notEditing: !s.editing,
+      // "تم" stays disabled while a pin has no name
+      doneOff: unnamed, doneBg: unnamed ? '#24170B' : '#C08E58', doneFg: unnamed ? '#6B4A2A' : '#000',
       toggleMenu: () => this.setState({ menu: !s.menu, editing: false, confirmDel: null, pick: null, pins: fixNames() }),
       toggleEdit: () => this.setState({ editing: !s.editing, confirmDel: null, pins: fixNames() }),
       addPin: () => this.setState({ pins: pins.concat([{ name: 'علامة ' + (pins.length + 1), color: C.COLORS[pins.length % C.COLORS.length], at: null, done: 0 }]), goalFor: pins.length, goalDays: 30 }),

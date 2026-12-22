@@ -50,7 +50,7 @@ button{font:inherit}
       </sc-if>
       <div style="display: flex; align-items: center; gap: 12px">
         <span style="font-size: 12px; color: #A8743F; min-width: 28px">أغمق</span>
-        <div onPointerdown="{{ lightDown }}" onPointermove="{{ lightMove }}" onPointerup="{{ dragEnd }}" onPointercancel="{{ dragEnd }}" role="slider" aria-label="درجة اللون" aria-valuemin="13" aria-valuemax="100" aria-valuenow="{{ lPct }}" style="flex: 1; position: relative; height: 44px; touch-action: none; cursor: pointer">
+        <div tabindex="0" onKeydown="{{ lightKey }}" onPointerdown="{{ lightDown }}" onPointermove="{{ lightMove }}" onPointerup="{{ dragEnd }}" onPointercancel="{{ dragEnd }}" role="slider" aria-label="درجة اللون" aria-valuemin="13" aria-valuemax="100" aria-valuenow="{{ lPct }}" style="flex: 1; position: relative; height: 44px; touch-action: none; cursor: pointer">
           <span style="position: absolute; left: 0; right: 0; top: 17px; height: 10px; border-radius: 5px; background: {{ lightBg }}"></span>
           <span style="position: absolute; top: 9px; left: {{ lightX }}; width: 26px; height: 26px; margin-left: -13px; box-sizing: border-box; border-radius: 50%; border: 2px solid #FFFFFF; box-shadow: 0 0 0 1px rgba(0,0,0,0.6); background: {{ cur }}; pointer-events: none"></span>
         </div>
@@ -142,6 +142,13 @@ class Component extends DCLogic {
       lightBg: 'linear-gradient(to left, ' + [0.125, 0.25, 0.5, 0.75, 1].map((l) => hsl(t.h, t.s, l)).join(', ') + ')', lightX: Math.min(100, (1 - t.l) / 0.875 * 100) + '%', lPct: Math.round(t.l * 100),
       mapDown: down('map', fromMap), lightDown: down('light', fromLight),
       mapMove: (e) => { if (this._drag === 'map') fromMap(e); }, lightMove: (e) => { if (this._drag === 'light') fromLight(e); },
+      // arrow keys move the knob the way they point (left = lighter), Home and End jump to the ends
+      lightKey: (e) => {
+        const to = { ArrowLeft: t.l + 0.02, ArrowUp: t.l + 0.02, ArrowRight: t.l - 0.02, ArrowDown: t.l - 0.02, Home: 0.125, End: 1 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        this.setTheme({ l: Math.round(Math.max(0.125, Math.min(1, to)) * 1000) / 1000 });
+      },
       dragEnd: () => { this._drag = null; }
     };
   }
