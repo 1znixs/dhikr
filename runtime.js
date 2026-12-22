@@ -206,13 +206,14 @@ function tint(hex, t) {
   const l = p.l < 0.6 ? Math.max(0.05, Math.min(0.62, p.l + (t.l - BASE.l) * 0.5)) : p.l;
   return toHex(h, s, l);
 }
+const isPlain = (t) => !t || (Math.abs(t.h - BASE.h) < 0.5 && Math.abs(t.s - BASE.s) < 0.005 && Math.abs(t.l - BASE.l) < 0.005);
 let themeMap = null, themeKey = '';
 const RGBA_GOLD = /rgba\(\s*192\s*,\s*142\s*,\s*88\s*,/g;
 function setTheme(t, light) {
   const key = (t ? [t.h, t.s, t.l].join() : '') + (light ? ':light' : '');
   if (key === themeKey) return false;
   themeKey = key;
-  const plain = !t || (Math.abs(t.h - BASE.h) < 0.5 && Math.abs(t.s - BASE.s) < 0.005 && Math.abs(t.l - BASE.l) < 0.005);
+  const plain = isPlain(t);
   if (plain && !light) { themeMap = null; }
   else if (light) {
     themeMap = {};
@@ -229,6 +230,67 @@ function setTheme(t, light) {
   // CSS rules from the screens' <helmet> (link hover, placeholders) follow the theme too
   document.querySelectorAll('style[data-dc-css]').forEach((st) => { st.textContent = recolor(st.dataset.dcCss); });
   return true;
+}
+// ---------- app icon (follows the main color and the light/dark background) ----------
+// The gold-on-black icon files are repainted in the theme's colors. Phones fetch manifest icons past
+// the service worker, so the repainted icons are data: URLs that sw.js puts into manifest.json.
+// The gold dark theme keeps the plain files. 'auto' counts as dark: a flip twice a day would make
+// Android ask about a new icon each time. An installed icon changes only when the phone allows it:
+// Android offers it as an app update, iPhone reads the icon once, when the app is added.
+const ICON_CACHE = 'dhikr-icon', ICONS = ['icon-192.png', 'icon-512.png'];
+function iconColors() {
+  const t = setting('theme', null), light = setting('light', false) === true;
+  if (isPlain(t) && !light) return null;
+  if (light) return isPlain(t) ? ['#' + LIGHT.C08E58, '#' + LIGHT['000000']] : [tint(LIGHT.C08E58, t), tint(LIGHT['000000'], t)];
+  return [shade('C08E58', Object.assign({}, t, { l: Math.max(0.3, t.l) })), '#000000'];   // the darkest colors would vanish on black
+}
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+async function paintIcon(src, fg, bg) {
+  const img = new Image(); img.src = src; await img.decode();
+  const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+  const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+  const px = g.getImageData(0, 0, c.width, c.height), d = px.data, F = rgb(fg), B = rgb(bg);
+  for (let i = 0; i < d.length; i += 4) {
+    const k = Math.min(1, d[i] / 0xC0);                   // how much of the pixel is gold
+    for (let j = 0; j < 3; j++) d[i + j] = Math.round(B[j] + (F[j] - B[j]) * k);
+  }
+  g.putImageData(px, 0, 0);
+  return c.toDataURL('image/png');
+}
+let iconKey = null, iconTimer = 0;
+function queueIcon() {
+  const colors = iconColors(), key = colors ? colors.join() : '';
+  if (key === iconKey) return;
+  iconKey = key;
+  clearTimeout(iconTimer);
+  iconTimer = setTimeout(() => setIcon(colors, key).catch((e) => console.error(e)), 600);   // once the slider rests
+}
+async function setIcon(colors, key) {
+  const icons = {};
+  if (colors) for (const f of ICONS) icons[f] = await paintIcon(f, colors[0], colors[1]);
+  if (key !== iconKey) return;                            // a newer color was picked meanwhile
+  document.querySelectorAll('link[rel=icon], link[rel=apple-touch-icon], #dcInstall img').forEach((el) => {
+    el[el.localName === 'img' ? 'src' : 'href'] = icons['icon-192.png'] || 'icon-192.png';
+  });
+  // iPhone copies only cookies from Safari into the added app, so the look travels in one
+  document.cookie = 'dcLook=' + encodeURIComponent(JSON.stringify({ theme: setting('theme', null), light: setting('light', false) })) + ';path=' + location.pathname + ';max-age=31536000;SameSite=Lax';
+  if (!window.caches) return;
+  const cache = await caches.open(ICON_CACHE), had = await cache.match('icons.json'), body = JSON.stringify(icons);
+  if ((had ? await had.text() : '{}') === body) return;   // nothing new since the last launch
+  if (colors) await cache.put('icons.json', new Response(body)); else await cache.delete('icons.json');
+  const link = document.querySelector('link[rel=manifest]');
+  if (link) link.replaceWith(link.cloneNode());           // the browser reads the manifest again
+}
+// first open of the app added on iPhone: start with the look picked in Safari
+function lookFromSafari() {
+  if (navigator.standalone !== true || store('Settings')) return;
+  try {
+    const look = JSON.parse(decodeURIComponent((document.cookie.match(/(?:^|; )dcLook=([^;]*)/) || [])[1] || 'null'));
+    if (!look) return;
+    const state = { light: look.light === 'auto' ? 'auto' : look.light === true };
+    if (look.theme && ['h', 's', 'l'].every((k) => isFinite(look.theme[k]))) state.theme = look.theme;
+    store('Settings', { date: today(), state });
+  } catch (e) {}
 }
 const recolor = (str) => !themeMap ? str : str
   .replace(/#([0-9A-Fa-f]{6}|000)\b/g, (m, c) => themeMap[c.toUpperCase()] || m)
@@ -337,6 +399,7 @@ function paint() {
   fontScale = (Number(setting('size', 100)) || 100) / 100;
   fit();
   setTheme(setting('theme', null), isLight());
+  queueIcon();
   if (!screens[current]) screens[current] = Object.assign(instantiate(current, {}, true), { __name: current });
   const inst = screens[current];
   if (HOOKS[current]?.props) inst.props = HOOKS[current].props();
@@ -633,6 +696,7 @@ async function load(name) {
 }
 
 (async () => {
+  lookFromSafari();
   fit();
   // one broken screen file no longer stops the others from loading
   const results = await Promise.allSettled([...SCREENS, ...PARTS].map(load));

@@ -60,7 +60,7 @@
     document.head.appendChild(css);
     const box = document.createElement('div');
     box.id = 'dcInstall'; box.setAttribute('dir', 'rtl'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'تثبيت التطبيق');
-    const head = '<div class="h"><img src="icon-192.png" alt=""><div><h2>ثبّت ذِكر على جهازك</h2><p>يفتح من الشاشة الرئيسية بملء الشاشة، ويعمل بدون إنترنت.</p></div></div>';
+    const head = '<div class="h"><img src="' + ((document.querySelector('link[rel=icon]') || {}).href || 'icon-192.png') + '" alt=""><div><h2>ثبّت ذِكر على جهازك</h2><p>يفتح من الشاشة الرئيسية بملء الشاشة، ويعمل بدون إنترنت.</p></div></div>';
     let body;
     if (kind === 'android') body = '<div class="b"><button class="go">تثبيت</button><button class="no">ليس الآن</button></div>';
     else if (kind === 'ios') body = '<ol>' + step(1, dots, 'اضغط زر القائمة بجانب شريط العنوان')
