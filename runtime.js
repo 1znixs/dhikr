@@ -117,13 +117,13 @@ const pad = (n) => String(n).padStart(2, '0');
 
 // ---------- per-screen hooks ----------
 const DAILY = { Main: ['i', 'count', 'done'], Home: ['done'], Tasbih: ['counts'] };
-const TRANSIENT = ['hold', 'pick', 'menu', 'confirmDel', 'editing', 'nav', 'scene', 'view', 'q', 'adding', 'draft', 'upto', 'vis', 'open', 't', 'undo', 'confirmReset', 'resetDone', 'moving', 'visA', 'mapOpen', 'prog', 'goalFor', 'goalDays'];
+const TRANSIENT = ['hold', 'pick', 'menu', 'confirmDel', 'editing', 'nav', 'scene', 'view', 'q', 'adding', 'draft', 'upto', 'vis', 'open', 't', 'undo', 'confirmReset', 'resetDone', 'moving', 'visA', 'mapOpen', 'prog', 'goalFor', 'goalDays', 'find', 'ordering', 'drag', 'form', 'undoText', 'failed'];
 const HOOKS = {
   Home: {
     props: () => ({ clock: setting('h24', false) ? '24' : '12', friday: new Date().getDay() === 5, times: todayTimes(), night: nightTimes(),
       ui: Math.max(1, Math.min(1.2, (Number(setting('ui', 100)) || 100) / 100)), text: fontScale }),
   },
-  Dua: { init: (inst) => { Object.assign(inst.state, { open: null, q: '' }); } },   // the tab always opens on the grid, search cleared
+  Dua: { init: (inst) => { Object.assign(inst.state, { open: null, q: '', find: false, ordering: false, drag: null, form: null, undo: null }); } },   // the tab always opens on the grid, search cleared
   Main: {
     init: (inst) => { const m = isMorningNow(); if (inst.state.morning !== m) Object.assign(inst.state, { morning: m, i: 0, count: 0, done: false }); }
   }
@@ -281,6 +281,7 @@ function build(node, scope, ctx, out) {
     if (a.name === 'style' && fontScale !== 1 && node.namespaceURI === HTML_NS) v = String(v).replace(/font-size:\s*([\d.]+)px/g, (_, n) => 'font-size: ' + (Math.round(n * fontScale * 10) / 10) + 'px');
     el.setAttribute(a.name, v === true ? '' : String(v));
   }
+  if (tag === 'textarea') el.value = el.getAttribute('value') || '';
   const kids = [];
   node.childNodes.forEach((c) => build(c, scope, ctx, kids));
   kids.forEach((k) => el.appendChild(k));
@@ -311,7 +312,7 @@ function morph(old, nu) {
   if (old.nodeType === 3) { if (old.data !== nu.data) old.data = nu.data; return; }
   for (const a of [...old.attributes]) if (!nu.hasAttribute(a.name)) old.removeAttribute(a.name);
   for (const a of nu.attributes) if (old.getAttribute(a.name) !== a.value) old.setAttribute(a.name, a.value);
-  if (old.localName === 'input' && old.value !== (nu.getAttribute('value') || '')) old.value = nu.getAttribute('value') || '';
+  if ((old.localName === 'input' || old.localName === 'textarea') && old.value !== (nu.getAttribute('value') || '')) old.value = nu.getAttribute('value') || '';
   old.__h = nu.__h;
   Object.keys(nu.__h || {}).forEach((t) => listen(old, t));
   const oc = old.childNodes, nc = [...nu.childNodes];
