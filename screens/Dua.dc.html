@@ -161,21 +161,24 @@ textarea{font:inherit}
     <div style="position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; justify-content: flex-end; background: rgba(0,0,0,0.6)">
       <div class="dua-sheet" role="dialog" aria-label="{{ formT }}" style="background: #0B0704; border-top: 1px solid #3D2612; border-radius: 26px 26px 0 0; padding: 14px 20px 28px; max-height: 92%; overflow-y: auto; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; animation: duaUp 0.26s cubic-bezier(.2,.8,.2,1)">
         <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 20px; font-weight: 600">{{ formT }}</span><button onClick="{{ formClose }}" style="border: none; background: none; color: #A8743F; font-size: 14px; min-height: 44px; cursor: pointer">إلغاء</button></div>
-        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #A8743F">{{ fTLabel }}
-          <input class="dua-q" maxlength="40" value="{{ fT }}" onInput="{{ setT }}" placeholder="{{ fTHint }}" style="background: #000; border: 1px solid #3D2612; border-radius: 14px; padding: 0 14px; min-height: 48px; color: #C08E58; font-size: 17px; outline: none; width: 100%; box-sizing: border-box"></label>
-        <sc-if value="{{ formDua }}" hint-placeholder-val="{{ true }}">
-          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #A8743F">نص الدعاء
-            <textarea class="dua-q" rows="3" value="{{ fAr }}" onInput="{{ setAr }}" placeholder="اكتب دعاءك" style="background: #000; border: 1px solid #3D2612; border-radius: 14px; padding: 10px 14px; color: #C08E58; font-family: {{ fFf }}; font-size: 18px; line-height: 1.8; outline: none; resize: none; width: 100%; box-sizing: border-box"></textarea></label>
-        </sc-if>
-        <sc-if value="{{ formIcon }}" hint-placeholder-val="{{ true }}">
-        <div style="display: flex; flex-direction: column; gap: 8px">
-          <button onClick="{{ icToggle }}" aria-expanded="{{ icExp }}" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; border: 1px solid #3D2612; border-radius: 14px; background: none; color: #C08E58; font-size: 16px; cursor: pointer; text-align: right"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{{ fIc.w }}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="{{ fIc.d }}"></path><path d="{{ fIc.d2 }}" transform="matrix(-1 0 0 1 24 0)"></path></svg><span style="flex: 1">الأيقونة</span><span style="font-size: 14px; color: #A8743F">{{ icLabel }}</span></button>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="dua-name" style="font-size: 14px; color: #A8743F">{{ fTLabel }}</label>
+          <!-- the icon sits to the right of the name; pressing it opens every icon below -->
+          <div style="display: flex; gap: 8px">
+            <sc-if value="{{ formIcon }}" hint-placeholder-val="{{ true }}">
+              <button onClick="{{ icToggle }}" aria-expanded="{{ icExp }}" aria-label="تغيير الأيقونة" style="flex-shrink: 0; display: flex; align-items: center; justify-content: center; gap: 6px; width: 68px; min-height: 48px; padding: 0; border: 1px solid {{ icBd }}; border-radius: 14px; background: #000; color: #C08E58; cursor: pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{{ fIc.w }}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="{{ fIc.d }}"></path><path d="{{ fIc.d2 }}" transform="matrix(-1 0 0 1 24 0)"></path></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; transform: {{ icTf }}; transition: transform 0.2s ease"><path d="M6 9l6 6 6-6"></path></svg></button>
+            </sc-if>
+            <input id="dua-name" class="dua-q" maxlength="40" value="{{ fT }}" onInput="{{ setT }}" placeholder="{{ fTHint }}" style="background: #000; border: 1px solid #3D2612; border-radius: 14px; padding: 0 14px; min-height: 48px; color: #C08E58; font-size: 17px; outline: none; flex: 1; min-width: 0; box-sizing: border-box">
+          </div>
           <sc-if value="{{ icOpen }}" hint-placeholder-val="{{ false }}">
             <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
               <sc-for list="{{ icons }}" as="i" hint-placeholder-count="28"><button onClick="{{ i.pick }}" aria-label="{{ i.t }}" aria-pressed="{{ i.sel }}" style="height: 46px; padding: 0; border: 1px solid {{ i.bd }}; border-radius: 12px; background: {{ i.bg }}; color: #C08E58; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{{ i.w }}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="{{ i.d }}"></path><path d="{{ i.d2 }}" transform="matrix(-1 0 0 1 24 0)"></path></svg></button></sc-for>
             </div>
           </sc-if>
         </div>
+        <sc-if value="{{ formDua }}" hint-placeholder-val="{{ true }}">
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #A8743F">نص الدعاء
+            <textarea class="dua-q" rows="3" value="{{ fAr }}" onInput="{{ setAr }}" placeholder="اكتب دعاءك" style="background: #000; border: 1px solid #3D2612; border-radius: 14px; padding: 10px 14px; color: #C08E58; font-family: {{ fFf }}; font-size: 18px; line-height: 1.8; outline: none; resize: none; height: {{ arH }}; width: 100%; box-sizing: border-box"></textarea></label>
         </sc-if>
         <sc-if value="{{ failed }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; color: #E9B27A">تعذّر الحفظ. قد تكون مساحة التخزين ممتلئة.</span></sc-if>
         <button onClick="{{ save }}" disabled="{{ saveOff }}" style="border: none; border-radius: 16px; min-height: 52px; font-size: 17px; font-weight: 600; background: {{ saveBg }}; color: {{ saveFg }}; cursor: pointer">حفظ</button>
@@ -351,13 +354,13 @@ class Component extends DCLogic {
       cats, ordering, orderStart: () => { this.setState({ ordering: true }); this.reveal(true); }, orderDone: () => this.setState({ ordering: false, drag: null }), orderReset: () => this.setState({ order: null }),
       dragMove, dragEnd: () => { if (this.state.drag) this.setState({ drag: null }); },
       subs, items, empty: mineOpen && !items.length,
-      secEdit: () => this.setState({ form: Object.assign({ kind: 'sec', icons: true }, sec), failed: false }),
+      secEdit: () => this.setState({ form: Object.assign({ kind: 'sec', icons: false }, sec), failed: false }),
       secDel: () => undoable({ secs: my.secs.filter((x) => x.id !== sec.id), duas: my.duas.filter((m) => m.s !== sec.id) }, 'حُذف «' + sec.t + '»', { open: null, find: false, q: '' }),
-      newTile: () => open({ kind: 'new', t: '', ar: '', ic: 'heart', icons: true }), newDua: () => open({ kind: 'dua', ar: '', t: '', s: sec.id }),
+      newTile: () => open({ kind: 'new', t: '', ar: '', ic: 'heart', icons: false }), newDua: () => open({ kind: 'dua', ar: '', t: '', s: sec.id }),
       formOn: !!st.form, formDua: f.kind !== 'sec', formIcon: !dua, formT: f.kind === 'sec' ? 'تعديل الاسم والأيقونة' : f.id ? 'تعديل الدعاء' : 'إضافة دعاء', fAr: f.ar || '', fFf: C.font(f.ar || ''), fT: f.t || '',
       fTLabel: dua ? 'المناسبة (اختياري)' : 'الاسم', fTHint: dua ? 'مثل: قبل النوم' : 'مثل: لأمي', setAr: (e) => edit({ ar: e.target.value }), setT: (e) => edit({ t: e.target.value }),
-      fIc: C.icon(f.ic), icOpen: !!f.icons, icExp: f.icons ? 'true' : 'false', icLabel: f.icons ? 'إخفاء' : 'تغيير', icToggle: () => edit({ icons: !f.icons }),
-      icons: f.icons ? C.ICONS.map((x) => { const on = x.id === C.icon(f.ic).id; return Object.assign({}, x, { sel: on ? 'true' : 'false', bd: on ? gold : 'transparent', bg: on ? '#1A1008' : 'transparent', pick: () => edit({ ic: x.id }) }); }) : [],
+      fIc: C.icon(f.ic), icOpen: !!f.icons, icExp: f.icons ? 'true' : 'false', icBd: f.icons ? gold : line, icTf: f.icons ? 'rotate(180deg)' : 'none', arH: f.icons ? '120px' : '260px', icToggle: () => edit({ icons: !f.icons }),
+      icons: f.icons ? C.ICONS.map((x) => { const on = x.id === C.icon(f.ic).id; return Object.assign({}, x, { sel: on ? 'true' : 'false', bd: on ? gold : 'transparent', bg: on ? '#1A1008' : 'transparent', pick: () => edit({ ic: x.id, icons: false }) }); }) : [],
       formClose: () => this.setState({ form: null }), failed: !!st.failed, saveOff: !ok, saveBg: ok ? gold : '#24170B', saveFg: ok ? '#000' : '#6B4A2A',
       save: () => {
         if (!ok || !this.state.form) return;
