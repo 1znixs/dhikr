@@ -241,7 +241,7 @@ const ICON_CACHE = 'dhikr-icon', ICONS = ['icon-192.png', 'icon-512.png'];
 function iconColors() {
   const t = setting('theme', null), light = setting('light', false) === true;
   if (isPlain(t) && !light) return null;
-  if (light) return isPlain(t) ? ['#' + LIGHT.C08E58, '#' + LIGHT['000000']] : [tint(LIGHT.C08E58, t), tint(LIGHT['000000'], t)];
+  if (light) return [isPlain(t) ? '#' + LIGHT.C08E58 : tint(LIGHT.C08E58, t), '#FFFFFF'];   // the icon's background is only ever black or white
   return [shade('C08E58', Object.assign({}, t, { l: Math.max(0.3, t.l) })), '#000000'];   // the darkest colors would vanish on black
 }
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
