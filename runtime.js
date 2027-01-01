@@ -232,50 +232,58 @@ function setTheme(t, light) {
   return true;
 }
 // ---------- app icon (follows the main color and the light/dark background) ----------
-// Android builds the home screen icon from the files named in manifest.json. They must be real files:
-// Chrome fetches them past the service worker, and painted-in-the-page data: URLs are too long to be
-// stored in an installed app. So icons/ holds the moon in every preset color and in a grid of other
-// colors, on black (d-) and on white (l-), and the closest one is used. The gold dark theme keeps
-// icon-192/512.png. After changing the lists below, run tools/make-icons.py.
-// 'auto' counts as dark: a flip twice a day would keep asking Android for a new icon.
-// An installed icon changes only when the phone allows it: Android updates it in the background,
-// iPhone reads it once, when the app is added.
+// The icon is drawn here in the exact color: icon-shape.png is the moon in 16 steps from background
+// to shape, and only its color table is rewritten. sw.js puts the result into manifest.json as a
+// data: URL, because phones fetch manifest icons past the service worker. Keep it small: Android
+// stores the address inside the installed app, where a text holds at most 32767 characters.
+// The gold dark theme keeps icon-192/512.png. 'auto' counts as dark: a flip twice a day would keep
+// asking Android for a new icon. An installed icon changes only when the phone allows it: Android
+// updates it in the background, iPhone reads it once, when the app is added.
 const ICON_CACHE = 'dhikr-icon';
-const ICON_PRESETS = [[31, 0.45, 0.55], [40, 0.3, 0.6], [105, 0.17, 0.58], [176, 0.25, 0.55], [214, 0.35, 0.63], [258, 0.3, 0.66], [348, 0.32, 0.66]];   // same as Settings PRESETS
-const ICON_GRID = { s: [0.25, 0.55, 0.9], dark: [0.35, 0.55, 0.75], light: [0.2, 0.38], grey: { dark: [0.35, 0.55, 0.75, 1], light: [0.1, 0.3, 0.5] } };
-const moonColor = (t, light) => light ? (isPlain(t) ? '#' + LIGHT.C08E58 : tint(LIGHT.C08E58, t))
-  : shade('C08E58', Object.assign({}, t, { l: Math.max(0.3, t.l) }));   // the darkest colors would vanish on black
-function iconMoons(light) {
-  const g = ICON_GRID, k = light ? 'light' : 'dark', out = ICON_PRESETS.map(([h, s, l]) => moonColor({ h, s, l }, light));
-  for (let h = 0; h < 360; h += 15) g.s.forEach((s) => g[k].forEach((l) => out.push(toHex(h, s, l))));
-  g.grey[k].forEach((l) => out.push(toHex(0, 0, l)));
-  return [...new Set(out)];
+function iconColors() {
+  const t = setting('theme', null), light = setting('light', false) === true;
+  if (isPlain(t) && !light) return null;
+  if (light) return [isPlain(t) ? '#' + LIGHT.C08E58 : tint(LIGHT.C08E58, t), '#FFFFFF'];
+  return [shade('C08E58', Object.assign({}, t, { l: Math.max(0.3, t.l) })), '#000000'];   // the darkest colors would vanish on black
 }
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-function iconFile() {
-  const t = setting('theme', null), light = setting('light', false) === true;
-  if (isPlain(t) && !light) return '';
-  const want = rgb(moonColor(t, light));
-  const far = (c) => rgb(c).reduce((sum, v, i) => sum + (v - want[i]) ** 2, 0);
-  const best = iconMoons(light).reduce((a, b) => far(b) < far(a) ? b : a);
-  return 'icons/' + (light ? 'l-' : 'd-') + best.slice(1).toLowerCase() + '.png';
+function crc32(bytes) {
+  let c = -1;
+  for (const b of bytes) { c ^= b; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (c & 1 ? 0xEDB88320 : 0); }
+  return (c ^ -1) >>> 0;
 }
-let iconNow = null, iconTimer = 0;
+async function drawIcon(fg, bg) {
+  const res = await fetch('icon-shape.png');
+  if (!res.ok) throw new Error('icon-shape.png: ' + res.status);
+  const png = new Uint8Array(await res.arrayBuffer()), view = new DataView(png.buffer), F = rgb(fg), B = rgb(bg);
+  let at = 8;                                             // walk the PNG chunks to the color table
+  while (String.fromCharCode(...png.subarray(at + 4, at + 8)) !== 'PLTE') at += 12 + view.getUint32(at);
+  const len = view.getUint32(at), steps = len / 3 - 1;
+  for (let i = 0; i < len; i++) { const j = i % 3, k = (i - j) / 3 / steps; png[at + 8 + i] = Math.round(B[j] + (F[j] - B[j]) * k); }
+  view.setUint32(at + 8 + len, crc32(png.subarray(at + 4, at + 8 + len)));
+  return 'data:image/png;base64,' + btoa(String.fromCharCode(...png));
+}
+let iconKey = null, iconTimer = 0;
 function queueIcon() {
+  const colors = iconColors(), key = colors ? colors.join() : '';
+  if (key === iconKey) return;
+  iconKey = key;
   clearTimeout(iconTimer);
-  iconTimer = setTimeout(() => { const f = iconFile(); if (f !== iconNow) { iconNow = f; setIcon(f).catch((e) => console.error(e)); } }, 600);   // once the slider rests
+  iconTimer = setTimeout(() => setIcon(colors, key).catch((e) => console.error(e)), 600);   // once the slider rests
 }
-async function setIcon(file) {
+async function setIcon(colors, key) {
+  const src = colors ? await drawIcon(colors[0], colors[1]) : '';
+  if (key !== iconKey) return;                            // a newer color was picked meanwhile
   document.querySelectorAll('link[rel=icon], link[rel=apple-touch-icon], #dcInstall img').forEach((el) => {
-    el[el.localName === 'img' ? 'src' : 'href'] = file || 'icon-192.png';
+    el[el.localName === 'img' ? 'src' : 'href'] = src || 'icon-192.png';
   });
   // iPhone copies only cookies from Safari into the added app, so the look travels in one
   document.cookie = 'dcLook=' + encodeURIComponent(JSON.stringify({ theme: setting('theme', null), light: setting('light', false) })) + ';path=' + location.pathname + ';max-age=31536000;SameSite=Lax';
   if (!window.caches) return;
   const cache = await caches.open(ICON_CACHE), had = await cache.match('icon.txt');
-  await cache.delete('icons.json');                       // painted icons of v48 and v49
-  if ((had ? await had.text() : '') === file) return;     // nothing new since the last launch
-  if (file) await cache.put('icon.txt', new Response(file)); else await cache.delete('icon.txt');
+  await cache.delete('icons.json');                       // the too long icons of v48 and v49
+  if ((had ? await had.text() : '') === src) return;      // nothing new since the last launch
+  if (src) await cache.put('icon.txt', new Response(src)); else await cache.delete('icon.txt');
   const link = document.querySelector('link[rel=manifest]');
   if (link) link.replaceWith(link.cloneNode());           // the browser reads the manifest again
 }

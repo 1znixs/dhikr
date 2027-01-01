@@ -1,8 +1,8 @@
 // Offline support: app files are served fresh when online and from cache when not.
 // Bump CACHE when files should be refetched by installed apps.
 const CACHE = 'dhikr-v50';
-const ICON_CACHE = 'dhikr-icon'; // name of the theme's icon file (runtime.js); kept across versions
-const FILES = ['./', 'index.html', 'runtime.js', 'install.js', 'tour.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'quran-uthmani.txt',
+const ICON_CACHE = 'dhikr-icon'; // the icon drawn in the theme's color (runtime.js); kept across versions
+const FILES = ['./', 'index.html', 'runtime.js', 'install.js', 'tour.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-shape.png', 'quran-uthmani.txt',
   'screens/Dua.dc.html', 'screens/Home.dc.html', 'screens/Main.dc.html', 'screens/Nav.dc.html', 'screens/Quran.dc.html',
   'screens/Scene.dc.html', 'screens/Settings.dc.html', 'screens/Tasbih.dc.html'];
 
