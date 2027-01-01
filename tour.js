@@ -204,10 +204,10 @@
   // first launch: wait until the app has drawn, and never on top of the install sheet
   let done = false; try { done = !!localStorage.getItem(KEY); } catch (e) {}
   // only inside the installed app: Android and desktop report display-mode standalone, iPhone navigator.standalone
-  const installed = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+  const installed = !!window.DhikrApp || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
   if (done || !installed) return;
   const wait = setInterval(() => {
-    if (!document.querySelector('#app nav')) return;
+    if (!document.querySelector('#app nav') || document.getElementById('dcMove')) return;
     clearInterval(wait);
     setTimeout(start, 600);
   }, 200);

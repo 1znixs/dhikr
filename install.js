@@ -15,6 +15,7 @@
   // checked on every open: running as the installed app?
   const installed = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
   let later = false; try { later = !!sessionStorage.getItem(LATER); } catch (e) {}
+  if (window.DhikrApp || /[?&]move=1/.test(location.search)) return;   // the Android app, or moving data to it (android.js)
   if (installed || later || !(ios || android)) return;
   const remember = () => { try { sessionStorage.setItem(LATER, '1'); } catch (e) {} if (window.dcInstallClosed) window.dcInstallClosed(); };
 

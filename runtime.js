@@ -87,7 +87,7 @@ function nightTimes() {
 let FIRST_PHONE_VISIT = (() => {
   const ua = navigator.userAgent;
   const phone = /iPhone|iPad|iPod|Android/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const installed = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+  const installed = !!window.DhikrApp || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
   let later = false; try { later = !!sessionStorage.getItem('dc:installLater'); } catch (e) {}
   return phone && !installed && !later;
 })();
@@ -265,13 +265,15 @@ async function drawIcon(fg, bg) {
 }
 let iconKey = null, iconTimer = 0;
 function queueIcon() {
-  const colors = iconColors(), key = colors ? colors.join() : '';
+  const colors = iconColors(), key = (colors ? colors.join() : '') + (window.DhikrApp ? window.dcPage : '');   // the Android app also paints its bars like the page
   if (key === iconKey) return;
   iconKey = key;
   clearTimeout(iconTimer);
   iconTimer = setTimeout(() => setIcon(colors, key).catch((e) => console.error(e)), 600);   // once the slider rests
 }
 async function setIcon(colors, key) {
+  // the Android app (android/) switches its own icon
+  if (window.DhikrApp) { const [moon, back] = colors || ['#C08E58', '#000000']; window.DhikrApp.look(moon, back, window.dcPage || '#000000'); return; }
   const src = colors ? await drawIcon(colors[0], colors[1]) : '';
   if (key !== iconKey) return;                            // a newer color was picked meanwhile
   document.querySelectorAll('link[rel=icon], link[rel=apple-touch-icon], #dcInstall img').forEach((el) => {
