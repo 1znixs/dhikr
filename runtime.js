@@ -232,52 +232,50 @@ function setTheme(t, light) {
   return true;
 }
 // ---------- app icon (follows the main color and the light/dark background) ----------
-// The gold-on-black icon files are repainted in the theme's colors. Phones fetch manifest icons past
-// the service worker, so the repainted icons are data: URLs that sw.js puts into manifest.json.
-// The gold dark theme keeps the plain files. 'auto' counts as dark: a flip twice a day would make
-// Android ask about a new icon each time. An installed icon changes only when the phone allows it:
-// Android offers it as an app update, iPhone reads the icon once, when the app is added.
-const ICON_CACHE = 'dhikr-icon', ICONS = ['icon-192.png', 'icon-512.png'];
-function iconColors() {
-  const t = setting('theme', null), light = setting('light', false) === true;
-  if (isPlain(t) && !light) return null;
-  if (light) return [isPlain(t) ? '#' + LIGHT.C08E58 : tint(LIGHT.C08E58, t), '#FFFFFF'];   // the icon's background is only ever black or white
-  return [shade('C08E58', Object.assign({}, t, { l: Math.max(0.3, t.l) })), '#000000'];   // the darkest colors would vanish on black
+// Android builds the home screen icon from the files named in manifest.json. They must be real files:
+// Chrome fetches them past the service worker, and painted-in-the-page data: URLs are too long to be
+// stored in an installed app. So icons/ holds the moon in every preset color and in a grid of other
+// colors, on black (d-) and on white (l-), and the closest one is used. The gold dark theme keeps
+// icon-192/512.png. After changing the lists below, run tools/make-icons.py.
+// 'auto' counts as dark: a flip twice a day would keep asking Android for a new icon.
+// An installed icon changes only when the phone allows it: Android updates it in the background,
+// iPhone reads it once, when the app is added.
+const ICON_CACHE = 'dhikr-icon';
+const ICON_PRESETS = [[31, 0.45, 0.55], [40, 0.3, 0.6], [105, 0.17, 0.58], [176, 0.25, 0.55], [214, 0.35, 0.63], [258, 0.3, 0.66], [348, 0.32, 0.66]];   // same as Settings PRESETS
+const ICON_GRID = { s: [0.25, 0.55, 0.9], dark: [0.35, 0.55, 0.75], light: [0.2, 0.38], grey: { dark: [0.35, 0.55, 0.75, 1], light: [0.1, 0.3, 0.5] } };
+const moonColor = (t, light) => light ? (isPlain(t) ? '#' + LIGHT.C08E58 : tint(LIGHT.C08E58, t))
+  : shade('C08E58', Object.assign({}, t, { l: Math.max(0.3, t.l) }));   // the darkest colors would vanish on black
+function iconMoons(light) {
+  const g = ICON_GRID, k = light ? 'light' : 'dark', out = ICON_PRESETS.map(([h, s, l]) => moonColor({ h, s, l }, light));
+  for (let h = 0; h < 360; h += 15) g.s.forEach((s) => g[k].forEach((l) => out.push(toHex(h, s, l))));
+  g.grey[k].forEach((l) => out.push(toHex(0, 0, l)));
+  return [...new Set(out)];
 }
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-async function paintIcon(src, fg, bg) {
-  const img = new Image(); img.src = src; await img.decode();
-  const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
-  const g = c.getContext('2d'); g.drawImage(img, 0, 0);
-  const px = g.getImageData(0, 0, c.width, c.height), d = px.data, F = rgb(fg), B = rgb(bg);
-  for (let i = 0; i < d.length; i += 4) {
-    const k = Math.min(1, d[i] / 0xC0);                   // how much of the pixel is gold
-    for (let j = 0; j < 3; j++) d[i + j] = Math.round(B[j] + (F[j] - B[j]) * k);
-  }
-  g.putImageData(px, 0, 0);
-  return c.toDataURL('image/png');
+function iconFile() {
+  const t = setting('theme', null), light = setting('light', false) === true;
+  if (isPlain(t) && !light) return '';
+  const want = rgb(moonColor(t, light));
+  const far = (c) => rgb(c).reduce((sum, v, i) => sum + (v - want[i]) ** 2, 0);
+  const best = iconMoons(light).reduce((a, b) => far(b) < far(a) ? b : a);
+  return 'icons/' + (light ? 'l-' : 'd-') + best.slice(1).toLowerCase() + '.png';
 }
-let iconKey = null, iconTimer = 0;
+let iconNow = null, iconTimer = 0;
 function queueIcon() {
-  const colors = iconColors(), key = colors ? colors.join() : '';
-  if (key === iconKey) return;
-  iconKey = key;
   clearTimeout(iconTimer);
-  iconTimer = setTimeout(() => setIcon(colors, key).catch((e) => console.error(e)), 600);   // once the slider rests
+  iconTimer = setTimeout(() => { const f = iconFile(); if (f !== iconNow) { iconNow = f; setIcon(f).catch((e) => console.error(e)); } }, 600);   // once the slider rests
 }
-async function setIcon(colors, key) {
-  const icons = {};
-  if (colors) for (const f of ICONS) icons[f] = await paintIcon(f, colors[0], colors[1]);
-  if (key !== iconKey) return;                            // a newer color was picked meanwhile
+async function setIcon(file) {
   document.querySelectorAll('link[rel=icon], link[rel=apple-touch-icon], #dcInstall img').forEach((el) => {
-    el[el.localName === 'img' ? 'src' : 'href'] = icons['icon-192.png'] || 'icon-192.png';
+    el[el.localName === 'img' ? 'src' : 'href'] = file || 'icon-192.png';
   });
   // iPhone copies only cookies from Safari into the added app, so the look travels in one
   document.cookie = 'dcLook=' + encodeURIComponent(JSON.stringify({ theme: setting('theme', null), light: setting('light', false) })) + ';path=' + location.pathname + ';max-age=31536000;SameSite=Lax';
   if (!window.caches) return;
-  const cache = await caches.open(ICON_CACHE), had = await cache.match('icons.json'), body = JSON.stringify(icons);
-  if ((had ? await had.text() : '{}') === body) return;   // nothing new since the last launch
-  if (colors) await cache.put('icons.json', new Response(body)); else await cache.delete('icons.json');
+  const cache = await caches.open(ICON_CACHE), had = await cache.match('icon.txt');
+  await cache.delete('icons.json');                       // painted icons of v48 and v49
+  if ((had ? await had.text() : '') === file) return;     // nothing new since the last launch
+  if (file) await cache.put('icon.txt', new Response(file)); else await cache.delete('icon.txt');
   const link = document.querySelector('link[rel=manifest]');
   if (link) link.replaceWith(link.cloneNode());           // the browser reads the manifest again
 }
